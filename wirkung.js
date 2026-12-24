@@ -224,6 +224,8 @@ function effekte(dt) {
   if (imKampf()) for (const f of SPIELER()) if (f) trickFunken(f);
   for (const teil of [wurzel, laser, strahl, wurf, ton]) teil.lauf(dt);
   if (hudAn) hud3.lauf(dt);
+  sprueche.lauf(dt);
+  ORTE[ort]?.lauf?.(dt);
   partikel(dt);
   brockenLauf(dt);
   druckwelleLauf(dt);

@@ -6,7 +6,8 @@
    netz = 1 macht mit             h = gewählte Figur        g = Tag-Team an
    mit  = mit wem                 p = Partner im Tag-Team   i = gehaltene Tasten
    wo   = „menu“ oder „kampf“     b = bereit (0 = nein)     t = wie oft jede Taste getippt wurde
-   s    = Stand des Kampfes, nur vom Host */
+   s    = Stand des Kampfes, nur vom Host
+   o    = gewählte Arena, gekämpft wird in der des Hosts */
 const netz = (() => {
   const TIPPTASTEN = ['punch', 'kick', 'special', 'up', 'step', 'k1', 'k2', 'k3', 'tag', 'k4', 'k5', 'k6', 'k7', 'k8'];
   const SENDEPAUSE = 33; // Millisekunden zwischen zwei Ständen
@@ -56,6 +57,7 @@ const netz = (() => {
       mit: partner?.peer || null,
       wo: state === 'menu' ? 'menu' : 'kampf',
       g: tag ? 1 : 0,
+      o: ORTSNAMEN.indexOf(arenaWahl),
       p: paar(hero, mitWem[0]),
       i: gehalten(),
       t: getippt,
@@ -150,6 +152,7 @@ const netz = (() => {
       const h1 = istFigur(dort.h) ? dort.h : 0;
       const teams = leseTeams(Array.isArray(s.g) && s.g.every(Number.isInteger) ? s.g : TEAMS_LEER);
       effekteAb(s.x);
+      ortWechsel(ORTSNAMEN[dort.o] || arenaWahl);
       beginne({
         rolle: 'gast',
         h1,
@@ -198,10 +201,18 @@ const netz = (() => {
     const figur = (KAEMPFER[dort.h | 0] || KAEMPFER[0]).name;
     const team = n.tagDort ? ' (Tag-Team)' : '';
     const bereit = dort.b ? ' und ist bereit.' : '.';
-    return `${fehler ? fehler + ' ' : ''}Verbunden. Dein Gegenüber wählt ${figur}${team}${bereit}`;
+    const wo = ORTE[(ichId() < partner.peer ? '' : ORTSNAMEN[dort.o]) || arenaWahl].name;
+    return `${fehler ? fehler + ' ' : ''}Verbunden. Dein Gegenüber wählt ${figur}${team}${bereit} Gekämpft wird hier: ${wo}.`;
   }
 
   return Object.assign(n, {
+    /* Etwas an der eigenen Auswahl ist anders: Man muss sich neu bereit melden, und der andere erfährt es */
+    neuGewaehlt() {
+      if (modus !== 'netz') return;
+      n.bereit = 0;
+      n.zeig();
+      n.takt();
+    },
     async an() {
       $('netzText').textContent = 'Verbindung wird aufgebaut …';
       if (!raum) {

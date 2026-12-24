@@ -1,8 +1,8 @@
 /* ========== ARENA ==========
-   Steinboden, Gelände, Felsen, Feuerschalen und Glut. Alles hängt an einer Gruppe, damit das Dojo sie ausblenden kann. */
+   Steinboden, Gelände, Felsen, Feuerschalen und Glut. Alles hängt an einer Gruppe, damit orte.js sie ausblenden kann. */
 const arena = new T.Group();
 scene.add(arena);
-const pfeiler = []; // die Feuerschalen, kamera.js blendet sie aus, wenn sie im Weg stehen
+const pfeiler = []; // die Feuerschalen
 
 /* Kampfplatz mit Steinrand */
 {
@@ -63,11 +63,6 @@ function gelaende() {
 
 /* Sieben Feuerschalen im Kreis */
 {
-  const gedreht = (umriss, seiten) =>
-    new T.LatheGeometry(
-      umriss.map((p) => new T.Vector2(...p)),
-      seiten,
-    );
   const SOCKEL = [
     [0, -0.6],
     [0.62, -0.6],
@@ -145,9 +140,25 @@ const flammen = new T.InstancedMesh(
   }),
   pfeiler.length,
 );
-pfeiler.forEach((p, i) => flammen.setMatrixAt(i, new T.Matrix4().makeTranslation(p.position.x, 1.85, p.position.z)));
 flammen.frustumCulled = false;
 arena.add(flammen);
+
+/* Für freieSicht() in orte.js: Mit der Schale verschwindet auch ihre Flamme */
+const FLAMMENHOEHE = 1.85;
+const VERSTECKT = -60; // weit unter dem Boden
+const flammenLage = new T.Matrix4();
+const feuerschalen = pfeiler.map((schale, i) => ({
+  stelle: schale.position,
+  zeige(an) {
+    schale.visible = an;
+    flammen.setMatrixAt(
+      i,
+      flammenLage.makeTranslation(schale.position.x, an ? FLAMMENHOEHE : VERSTECKT, schale.position.z),
+    );
+    flammen.instanceMatrix.needsUpdate = true;
+  },
+}));
+feuerschalen.forEach((schale) => schale.zeige(true));
 
 /* Schwebende Glut, bewegt sich ganz auf der Grafikkarte */
 if (!calm) {

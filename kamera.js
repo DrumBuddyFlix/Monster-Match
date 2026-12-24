@@ -74,7 +74,7 @@ function sichtHimmel(flug, dt) {
 /* Vom Boden aus dem Flug zum Mond nachschauen */
 function sichtAufstieg(flug, dt) {
   mid.copy(flug.s);
-  want.copy(flug.s).addScaledVector(MOND, -3.4);
+  want.copy(flug.s).addScaledVector(GESTIRN, -3.4);
   want.y = 0.45;
   want.x += 0.9;
   aim.copy(flug.p);
@@ -153,20 +153,4 @@ function wackeln(dt) {
   cam.position.x += streu() * shake * 0.5;
   cam.position.y += streu() * shake * 0.5;
   cam.rotation.z += streu() * shake * 0.05;
-}
-
-/* Feuerschalen zwischen Kamera und Kämpfern ausblenden */
-const pfeilerWeg = [];
-const flammenLage = new T.Matrix4();
-function freieSicht() {
-  if (ort !== 'arena') return;
-  pfeiler.forEach((p, i) => {
-    const davor = (p.position.x - look.x) * blick.x + (p.position.z - look.z) * blick.z < -2.2;
-    const weg = ((imKampf() || state === 'feier') && davor) || p.position.distanceTo(cam.position) < 2.4;
-    if (weg === !!pfeilerWeg[i]) return;
-    pfeilerWeg[i] = weg;
-    p.visible = !weg;
-    flammen.setMatrixAt(i, flammenLage.makeTranslation(p.position.x, weg ? -60 : 1.85, p.position.z));
-    flammen.instanceMatrix.needsUpdate = true;
-  });
 }

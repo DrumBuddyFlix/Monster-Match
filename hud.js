@@ -3,7 +3,7 @@ const hud3 = (() => {
   const S = new T.Scene(),
     C = new T.OrthographicCamera(0, 1, 0, -1, -600, 600),
     stoffAffe = stoff();
-  S.environment = scene.environment;
+  S.environment = HIMMELSBILDER.nacht.spiegelung;
   const l1 = new T.DirectionalLight(0xffe6c4, 5.5),
     l2 = new T.DirectionalLight(0x66c4ff, 5);
   l1.position.set(-0.5, 0.9, 1);
@@ -249,7 +249,7 @@ const hud3 = (() => {
       affe.add(f.root);
     },
     umgebung() {
-      S.environment = scene.environment;
+      S.environment = HIMMELSBILDER.nacht.spiegelung;
     },
     neu() {
       u.leben.value.set(1, 1, 1, 1);

@@ -12,7 +12,6 @@ const dojo = (() => {
     letzte = [],
     schaden = 0,
     seit = 9;
-  const box = (x, y, z, a, b, c) => new T.BoxGeometry(a, b, c).translate(x, y, z);
   // Schriftzeichen als Pinselstriche (Einheitsquadrat, y nach oben), damit keine Schriftart geladen werden muss
   const ZEICHEN = {
     kraft: [
@@ -323,15 +322,9 @@ const dojo = (() => {
     e.castShadow = e.receiveShadow = true;
     raum.add(e);
   }
-  function ortWechsel(o) {
-    ort = o;
-    const da = o === 'dojo';
+  function zeigeRaum(da) {
     if (da && !raum) bau();
     if (raum) raum.visible = da;
-    arena.visible = !da;
-    kuppel.visible = !da;
-    stimmung(o);
-    body.dataset.ort = o;
   }
   /* Trainingstafel: eine Übung nach der anderen, nach drei gelungenen Versuchen geht es weiter. Auf großen Bildschirmen stehen alle da. */
   const PFEIL = { fwd: '▶', back: '◀', up: '▲', down: '▼' },
@@ -391,7 +384,7 @@ const dojo = (() => {
     zeigeTipp();
   }
   return {
-    ortWechsel,
+    zeigeRaum,
     an() {
       zahl = {};
       letzte = [];

@@ -237,6 +237,14 @@ function mitStoff(form, nr, schatten = 255) {
   return form;
 }
 
+/* Zwei Grundformen, aus denen viele Kulissen bestehen */
+const box = (x, y, z, breite, hoehe, tiefe) => new T.BoxGeometry(breite, hoehe, tiefe).translate(x, y, z);
+const gedreht = (umriss, seiten) =>
+  new T.LatheGeometry(
+    umriss.map((p) => new T.Vector2(...p)),
+    seiten,
+  );
+
 /* Mehrere [Form, Stoff] zu einer einzigen Form zusammenfassen: Das spart der Grafikkarte viele Einzelaufträge */
 function buendel(teile) {
   const formen = teile.map(([form, nr]) => mitStoff(form.index ? form.toNonIndexed() : form, nr));

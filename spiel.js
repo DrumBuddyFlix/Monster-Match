@@ -32,7 +32,8 @@ function menu() {
   state = 'menu';
   ich = 0;
   Object.assign(netz, { rolle: '', bereit: 0, gesehen: false });
-  if (ort !== 'arena') verlasseDojo();
+  if (ort === 'dojo') verlasseDojo();
+  ortWechsel(arenaWahl); // davor war es vielleicht das Dojo oder die Arena des anderen Geräts
   body.className = 'menu';
   body.dataset.modus = modus;
   say('');
@@ -62,6 +63,7 @@ function fight() {
   raeumeAuf();
   hudAn = true;
   hud3.neu();
+  sprueche.neu();
   teller.visible = false;
   choose(hero, level);
   hud();
@@ -74,13 +76,12 @@ function training() {
   if (modus === 'netz') netz.aus();
   modus = 'solo';
   level = 0;
-  dojo.ortWechsel('dojo');
+  ortWechsel('dojo');
   fight();
   vorDojo = vorher;
   dojo.an();
 }
 function verlasseDojo() {
-  dojo.ortWechsel('arena');
   if (vorDojo) ({ modus, level } = vorDojo);
   vorDojo = null;
 }
@@ -168,6 +169,7 @@ function frame(now) {
     }
     effekte(dt * (lupe > 0 ? 0.45 : 1));
     camera(dt);
+    sprueche.setze();
   }
   netz.takt();
   dojo.bild();

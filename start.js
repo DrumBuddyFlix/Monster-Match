@@ -35,6 +35,7 @@ function verbindeKnoepfe() {
     zurueck: zurKaempferwahl,
     tagAn: teamSchalten,
     partner: naechsterPartner,
+    ortWahl: naechsteArena,
     go: () => (modus === 'netz' ? netz.klar() : fight()),
     turnierAn: turnier.beginne,
     antreten: turnier.kaempfe,
@@ -117,6 +118,18 @@ async function ladeAlles() {
   await Promise.all([lader(), lader(), lader()]);
 }
 
+/* Auch das zeichnen, was gerade nicht im Blick liegt. Sonst käme es erst mitten im Kampf auf die Grafikkarte */
+function zeichneGanz(gruppe) {
+  const sparsam = [];
+  gruppe.traverse((teil) => {
+    if (!teil.frustumCulled) return;
+    teil.frustumCulled = false;
+    sparsam.push(teil);
+  });
+  bild();
+  for (const teil of sparsam) teil.frustumCulled = true;
+}
+
 /* Alles einmal zeichnen, damit die Grafikkarte es schon kennt. Nebenbei entstehen die kleinen Bilder */
 async function zeichneVor() {
   for (const i of heroes.keys()) {
@@ -131,6 +144,12 @@ async function zeichneVor() {
   hudAn = true;
   bild(); // mit Lebensbalken und Äffchen
   hudAn = false;
+  for (const name of ORTSNAMEN) {
+    ortWechsel(name);
+    zeichneGanz(ORTE[name].gruppe);
+    await warte(0);
+  }
+  ortWechsel(arenaWahl);
   R.setRenderTarget(zwischenbilder.raum);
   R.compile(scene, cam); // was gerade unsichtbar ist: Rauch, Brocken, Strahlen
 }

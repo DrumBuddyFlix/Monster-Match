@@ -18,6 +18,17 @@
    zeit       Sekunden
    krater     x, y = Mitte am Boden, z = Glühen, w = wie weit offen
    streifen(von, bis, x), innen(abstand), zufall(p), streiflicht(schaerfe): Hilfen aus material.js */
+/* Dunkle Risse um einen Einschlag, für helle Böden */
+const EINSCHLAG = /* glsl */ `
+    // Risse um einen Einschlag
+    vec2 zumKrater = ort.xz - krater.xy;
+    float abstand = length(zumKrater);
+    if (krater.z > 0.0 && abstand < 3.4) {
+      float riss = abs(fract(atan(zumKrater.y, zumKrater.x) * 1.75 + texture2D(rauschen, ort.xz * 0.35).b * 1.4) - 0.5) * abstand;
+      farbe *= 1.0 - 0.85 * krater.z * smoothstep(0.09 * (1.0 - abstand / 3.4), 0.0, riss);
+    }
+`;
+
 const MUSTER = {
   ringel: /* glsl */ `
     // Sechs Lagen je Wiederholung, am Körper nach Höhe, an den Ärmeln nach Länge
@@ -338,13 +349,7 @@ const MUSTER = {
       borte
     );
     farbe *= mix(0.35, 1.0, smoothstep(0.0, 0.012, min(zumRand.x, zumRand.y)));
-    // Risse um einen Einschlag
-    vec2 zumKrater = ort.xz - krater.xy;
-    float abstand = length(zumKrater);
-    if (krater.z > 0.0 && abstand < 3.4) {
-      float riss = abs(fract(atan(zumKrater.y, zumKrater.x) * 1.75 + texture2D(rauschen, ort.xz * 0.35).b * 1.4) - 0.5) * abstand;
-      farbe *= 1.0 - 0.85 * krater.z * smoothstep(0.09 * (1.0 - abstand / 3.4), 0.0, riss);
-    }
+    ${EINSCHLAG}
   `,
 
   papier: /* glsl */ `
@@ -459,7 +464,54 @@ const MUSTER = {
     }
   `,
 
-  fels: /* glsl */ `
+  matte: /* glsl */ `
+    // Achteck mit rotem Rand und rotem Ring in der Mitte
+    vec2 p = abs(ort.xz);
+    float achteck = max(max(p.x, p.y), (p.x + p.y) * 0.7071),
+      vonMitte = length(ort.xz);
+    farbe *= 0.72 + korn * 0.3 + 0.16 * smoothstep(0.4, 0.7, grob.a);
+    farbe = mix(farbe, vec3(0.34, 0.012, 0.012), streifen(5.7, 6.05, achteck) + streifen(1.75, 1.98, vonMitte));
+    farbe = mix(farbe, vec3(0.012), step(6.55, achteck));
+    // Blitz in der Mitte: ein spitzes Dreieck und dasselbe noch einmal, um die Mitte gedreht
+    vec2 b = vec2(ort.x, -ort.z);
+    #define ZACKE(q) max(-q.y - 0.17, max(q.x - 0.07 - 0.14 * q.y, 0.52 * q.y - q.x - 0.4))
+    farbe = mix(farbe, vec3(0.34, 0.012, 0.012), innen(min(ZACKE(b), ZACKE(-b))));
+    ${EINSCHLAG}
+  `,
+
+  kies: /* glsl */ `
+    // Geharkt: innen Ringe, außen gerade Rillen
+    float vonMitte = length(ort.xz),
+      innenKreis = innen(vonMitte - 5.6),
+      welle = mix(ort.z, vonMitte, innenKreis) * 24.0 + (korn - 0.5) * 0.7,
+      sichtbar = 1.0 - smoothstep(0.25, 1.1, fwidth(welle));
+    vec2 quer = mix(vec2(0.0, 1.0), ort.xz / max(vonMitte, 0.01), innenKreis);
+    farbe *= (0.62 + korn * 0.42) * (1.0 - 0.2 * sichtbar * (0.5 - 0.5 * cos(welle)));
+    neigung += vec3(quer.x, 0.0, quer.y) * sin(welle) * 0.55 * sichtbar;
+    farbe *= 1.0 - 0.3 * streifen(5.54, 5.66, vonMitte);
+    ${EINSCHLAG}
+  `,
+
+  gras: /* glsl */ `
+    // Zwei gegeneinander gedrehte Lagen, damit sich nichts sichtbar wiederholt
+    float halme = texture2D(rauschen, mat2(0.8, 0.6, -0.6, 0.8) * ort.xz * 1.3).b,
+      flecken = texture2D(rauschen, mat2(0.54, -0.84, 0.84, 0.54) * ort.xz * 0.071).b;
+    farbe *= 0.3 + halme * 0.55 + flecken * 0.75;
+    farbe = mix(farbe, farbe * vec3(1.45, 1.2, 0.6), smoothstep(0.45, 0.7, grob.a) * 0.6);
+  `,
+
+  'nadeln bluete': /* glsl */ `
+    // Oben sonnig, unten im Schatten
+    float buschel = texture2D(rauschen, ort.xz * 1.3 + ort.y * 0.9).b;
+    farbe *= (0.4 + 0.75 * smoothstep(0.3, 0.7, buschel)) * mix(0.42, 1.12, smoothstep(-0.7, 0.7, ruheNormale.y));
+  `,
+
+  teich: /* glsl */ `
+    vec4 wellen = texture2D(rauschen, ort.xz * 0.16 + zeit * vec2(0.012, 0.008));
+    neigung = vec3(wellen.r - 0.5, 0.0, wellen.g - 0.5) * 0.5;
+  `,
+
+  'fels gartenstein': /* glsl */ `
     farbe *= 0.35 + korn * 1.1;
   `,
 };

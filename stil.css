@@ -1279,7 +1279,7 @@ dd {
     padding-bottom: var(--fuss);
   }
   [data-schritt='2'] dl {
-    bottom: calc(var(--fuss) + 226px);
+    bottom: calc(var(--fuss) + 212px);
   }
   #voll {
     right: auto;
@@ -1802,5 +1802,74 @@ body.kampf[data-modus='lokal'] .ecke {
   }
   #antreten {
     min-height: 46px;
+  }
+}
+
+/* Arena wählen */
+#ortWahl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-color: var(--gold);
+}
+#ortWahl small {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+@media (max-height: 480px) {
+  #gegner #ortWahl,
+  #gegner #team button,
+  #mList button,
+  #los button {
+    min-height: 40px;
+  }
+}
+/* Hochkant ist wenig Platz: Arena und Tag-Team teilen sich eine Zeile, solange kein Partner dazukommt */
+@media (max-width: 760px) and (orientation: portrait) {
+  #gegner {
+    grid-template-columns: 1fr 1fr;
+  }
+  #gegner > * {
+    grid-column: 1 / -1;
+  }
+  #gegner:not(:has(#partner:not([hidden]))) > :is(#ortWahl, #team) {
+    grid-column: auto;
+  }
+  [data-schritt='2'] #wahl:has(~ #gegner #partner:not([hidden])) dl {
+    bottom: calc(var(--fuss) + 262px);
+  }
+}
+
+/* Sprechblasen über den Kämpfern */
+.spruch {
+  position: fixed;
+  left: 0;
+  top: 0;
+  max-width: 46vw;
+  padding: 7px 14px 9px;
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink);
+  background: var(--bone);
+  border-radius: 16px;
+  pointer-events: none;
+}
+.spruch::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  border: 9px solid transparent;
+  border-top-color: var(--bone);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+@media (max-height: 480px), (max-width: 519px) {
+  .spruch {
+    font-size: 17px;
+    padding: 5px 11px 6px;
   }
 }

@@ -20,7 +20,8 @@ const angle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 let state = 'laden'; // laden | menu | feier (im Turnier) | intro | fight | finish | over
 const imKampf = () => ['intro', 'fight', 'finish', 'over'].includes(state);
 let modus = 'solo'; // solo | lokal | netz
-let ort = 'arena'; // arena | dojo
+let ort = 'arena'; // arena | kaefig | garten (siehe orte.js) | dojo
+let arenaWahl = 'arena'; // dort wird gekämpft
 let time = 0; // Spielzeit in Sekunden
 let clock = 0; // Sekunden seit Beginn von feier, intro, finish oder over
 let pause = false; // Bildschleife steht, nur für Prüfungen

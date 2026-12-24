@@ -84,6 +84,15 @@ const STOFFLISTE = [
   ['hellehaut', 0xffdcc0, 0.48, 0, 0.16, 2.2],
   ['fussballschuh', 0x111114, 0.3, 0, 0.5, 3],
   ['fussball', 0xf4f3ee, 0.34, 0, 0.35, 4],
+  ['matte', 0x8f979f, 0.7, 0, 0.35, 3],
+  ['kies', 0xe6dac0, 0.92, 0, 0.8, 3],
+  ['gras', 0x5d8a2c, 0.95, 0, 1.4, 2.4],
+  ['nadeln', 0x3f7a2a, 0.9, 0, 1.6, 2.6],
+  ['rinde', 0x6b4a34, 0.9, 0, 1.6, 2.2],
+  ['bluete', 0xf6b3c6, 0.85, 0, 1.4, 3],
+  ['gartenstein', 0x9d9a90, 0.88, 0, 1.4, 1.4],
+  ['zinnober', 0xc9331a, 0.5, 0, 0.4, 3],
+  ['teich', 0x1f5a5e, 0.05, 0, 0.5, 1],
 ];
 
 /* Nummer eines Stoffs, zum Beispiel NR.gold */

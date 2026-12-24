@@ -258,7 +258,7 @@ function aufstieg(f, flug) {
     ring(flug.s, 3.2, 0.6);
     if (!calm) shake = 0.35;
   }
-  gipfel.copy(flug.s).addScaledVector(MOND, 36);
+  gipfel.copy(flug.s).addScaledVector(GESTIRN, 36);
   const a = Math.pow(clamp((f.mt - 0.62) / 1.33, 0, 1), 1.5);
   flug.p.lerpVectors(flug.s, gipfel, a);
   flug.p.y = flug.s.y + 1.6 * weich(0.62, 0.9, f.mt) + (gipfel.y + 1.5) * Math.pow(a, 0.8);

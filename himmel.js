@@ -1,20 +1,17 @@
 /* ========== HIMMEL ==========
-   Nachthimmel mit Mond und Wolken. Er wird einmal berechnet und dann nur noch angezeigt, außerdem spiegelt er sich in allem. */
-const himmel = new T.WebGLRenderTarget(2048, 1024, {
-  type: T.HalfFloatType,
-  depthBuffer: false,
-  wrapS: T.RepeatWrapping,
-});
-himmel.texture.mapping = T.EquirectangularReflectionMapping;
+   Nachthimmel mit Mond und Taghimmel mit Sonne. Sie werden gemalt und dann nur noch angezeigt, außerdem
+   spiegeln sie sich in allem. */
+const GESTIRN = new T.Vector3(-0.4, 0.29, -1).normalize(); // Richtung von Mond und Sonne, auch für den Flug beim Steinschlag
 
-const MOND = new T.Vector3(-0.4, 0.29, -1).normalize(); // Richtung, auch für den Flug beim Steinschlag
-
-const mHimmel = new T.ShaderMaterial({
-  uniforms: { mond: { value: MOND } },
-  vertexShader: VOLLBILD,
-  fragmentShader: /* glsl */ `
+/* Wolkiges Rauschen und die Blickrichtung zu einem Bildpunkt */
+const HIMMELSHILFEN = /* glsl */ `
     varying vec2 v;
     uniform vec3 mond;
+    vec3 blickrichtung() {
+      float laenge = (v.x - 0.5) * 6.28318,
+        breite = (v.y - 0.5) * 3.14159;
+      return vec3(cos(breite) * cos(laenge), sin(breite), cos(breite) * sin(laenge));
+    }
     float zufall(vec3 p) {
       p = fract(p * 0.3183 + 0.1);
       p *= 17.0;
@@ -48,11 +45,12 @@ const mHimmel = new T.ShaderMaterial({
       }
       return s;
     }
+`;
+
+const NACHT = /* glsl */ `
     void main() {
-      // Blickrichtung zu diesem Bildpunkt
-      float laenge = (v.x - 0.5) * 6.28318,
-        breite = (v.y - 0.5) * 3.14159;
-      vec3 d = vec3(cos(breite) * cos(laenge), sin(breite), cos(breite) * sin(laenge));
+      vec3 d = blickrichtung();
+      float laenge = (v.x - 0.5) * 6.28318;
       // Verlauf vom Horizont nach oben, Schein um den Mond
       float hoch = max(d.y, 0.0);
       vec3 c = mix(vec3(0.085, 0.06, 0.046), vec3(0.016, 0.03, 0.036), smoothstep(0.0, 0.36, hoch));
@@ -86,19 +84,95 @@ const mHimmel = new T.ShaderMaterial({
       if (d.y < 0.0) c = mix(c, vec3(0.03, 0.022, 0.018), smoothstep(0.0, -0.25, d.y));
       gl_FragColor = vec4(c, 1.0);
     }
-  `,
-});
-function himmelMalen() {
-  pass(mHimmel, himmel);
-  const spiegelung = new T.PMREMGenerator(R);
-  scene.environment = spiegelung.fromEquirectangular(himmel.texture).texture;
-  spiegelung.dispose();
+`;
+
+const TAG = /* glsl */ `
+    void main() {
+      vec3 d = blickrichtung();
+      float laenge = (v.x - 0.5) * 6.28318,
+        hoch = max(d.y, 0.0);
+      vec3 dunst = vec3(0.72, 0.82, 0.88);
+      vec3 c = mix(dunst, vec3(0.2, 0.46, 0.86), smoothstep(0.0, 0.42, hoch));
+      c = mix(c, vec3(0.07, 0.24, 0.62), smoothstep(0.35, 1.0, hoch));
+      // Sonne mit warmem Schein
+      float winkel = acos(clamp(dot(d, mond), -1.0, 1.0));
+      c += vec3(1.0, 0.72, 0.4) * (exp(-winkel * 5.0) * 0.55 + exp(-winkel * 22.0) * 0.8);
+      c = mix(c, vec3(7.0, 6.0, 4.4), smoothstep(0.075, 0.066, winkel));
+      // Leichte weiße Wolken
+      vec3 q = d / (abs(d.y) + 0.22) * 1.1;
+      float wo = wolken(q + vec3(wolken(q * 1.5) * 1.3, 0.0, 4.0)),
+        dichte = smoothstep(0.5, 0.78, wo) * smoothstep(0.02, 0.16, d.y);
+      c = mix(c, mix(vec3(0.78, 0.83, 0.9), vec3(1.25, 1.2, 1.12), smoothstep(0.5, 0.85, wo)), dichte * 0.8);
+      // Berg mit Schneekappe rechts im Hintergrund
+      vec2 nachVorn = normalize(vec2(0.3, -1.0)),
+        waagerecht = normalize(d.xz);
+      float seite = atan(nachVorn.x * waagerecht.y - nachVorn.y * waagerecht.x, dot(nachVorn, waagerecht)),
+        rauh = wolken(vec3(seite * 9.0, d.y * 9.0, 3.0)) - 0.5,
+        gipfel = min(0.42 * exp(-abs(seite) * 2.7), 0.29 + 0.012 * sin(seite * 90.0)) + rauh * 0.02;
+      vec3 hang = mix(vec3(0.2, 0.3, 0.46), vec3(1.0, 1.02, 1.08), smoothstep(-0.012, 0.012, d.y - 0.2 + rauh * 0.13));
+      hang *= 0.86 + 0.22 * smoothstep(0.05, -0.05, seite + rauh * 0.2);
+      c = mix(c, mix(dunst, hang, smoothstep(0.02, 0.2, d.y)), smoothstep(0.0, 0.004, gipfel - d.y));
+      // Zwei grüne Hügelketten
+      vec3 rund = vec3(cos(laenge), sin(laenge), 0.0);
+      float fern = 0.03 + 0.1 * wolken(rund * 2.6 + 5.0),
+        nah = 0.005 + 0.09 * wolken(rund * 4.0 + 9.0);
+      c = mix(c, vec3(0.3, 0.45, 0.42), smoothstep(0.0, 0.004, fern - d.y));
+      c = mix(c, vec3(0.13, 0.26, 0.1) * (0.7 + verlauf(rund * 60.0 + d.y * 90.0) * 0.6), smoothstep(0.0, 0.004, nah - d.y));
+      if (d.y < 0.0) c = mix(c, vec3(0.3, 0.3, 0.2), smoothstep(0.0, -0.2, d.y));
+      gl_FragColor = vec4(c, 1.0);
+    }
+`;
+
+/* Nur der gerade sichtbare Himmel liegt als großes Bild auf der Grafikkarte, beim Wechsel wird er neu gemalt.
+   Fertig bereit liegen nur die Spiegelungen. breite = Bildpunkte, aus denen die Spiegelung entsteht */
+const himmelsmaler = (fragmentShader) =>
+  new T.ShaderMaterial({
+    uniforms: { mond: { value: GESTIRN } },
+    vertexShader: VOLLBILD,
+    fragmentShader: HIMMELSHILFEN + fragmentShader,
+  });
+const HIMMELSBILDER = {
+  nacht: { material: himmelsmaler(NACHT), breite: 2048, spiegelung: null },
+  tag: { material: himmelsmaler(TAG), breite: 1024, spiegelung: null },
+};
+function himmelsflaeche(breite) {
+  const flaeche = new T.WebGLRenderTarget(breite, breite / 2, {
+    type: T.HalfFloatType,
+    depthBuffer: false,
+    wrapS: T.RepeatWrapping,
+  });
+  flaeche.texture.mapping = T.EquirectangularReflectionMapping;
+  return flaeche;
 }
-himmelMalen();
+const himmel = himmelsflaeche(2048);
+let himmelJetzt = '';
+
+function spiegelungenMalen() {
+  const generator = new T.PMREMGenerator(R);
+  for (const bild of Object.values(HIMMELSBILDER)) {
+    const vorlage = himmelsflaeche(bild.breite);
+    pass(bild.material, vorlage);
+    bild.spiegelung = generator.fromEquirectangular(vorlage.texture).texture;
+    vorlage.dispose();
+  }
+  generator.dispose();
+}
+
+function setzeHimmel(name) {
+  if (name === himmelJetzt) return;
+  himmelJetzt = name;
+  pass(HIMMELSBILDER[name].material, himmel);
+  scene.environment = HIMMELSBILDER[name].spiegelung;
+}
+spiegelungenMalen();
+setzeHimmel('nacht');
 
 /* iOS wirft die Grafik nach einem App-Wechsel manchmal weg. three.js richtet sich dann zuerst selbst neu ein */
 canvas.addEventListener('webglcontextrestored', () => {
-  himmelMalen();
+  const vorher = himmelJetzt;
+  spiegelungenMalen();
+  himmelJetzt = '';
+  setzeHimmel(vorher);
   hud3.umgebung();
 });
 

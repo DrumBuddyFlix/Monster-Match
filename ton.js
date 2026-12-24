@@ -1,4 +1,4 @@
-/* Alle Geräusche entstehen live im Browser, es wird keine Tondatei geladen.
+/* Alle Geräusche entstehen live im Browser, Tondateien gibt es nur für aufgenommene Sprüche (sprueche.js).
    Der Ton beobachtet nur, was die Figuren tun, deshalb klingt es auf beiden Geräten gleich. */
 const ton = (() => {
   let C = null,
@@ -119,6 +119,19 @@ const ton = (() => {
         zisch(t + Math.random() * 2.2, 0.03 + Math.random() * 0.06, 0.03, hoehe, hoehe * 0.7, { q: 2 });
       }
     },
+    // Platzhalter, bis es echte Aufnahmen gibt
+    gebrabbel: (t) => {
+      for (let i = 0; i < 6; i++) {
+        const hoehe = 190 + Math.random() * 150;
+        summ(t + i * 0.1, 0.09, 0.08, hoehe, hoehe * (0.8 + Math.random() * 0.5), { typ: 'triangle', a: 0.02 });
+      }
+    },
+    vogel: (t) => {
+      const hoehe = 2300 + Math.random() * 1500;
+      for (let i = 0; i < 2 + Math.random() * 3; i++)
+        summ(t + i * 0.12, 0.018, 0.07, hoehe, hoehe * (0.8 + Math.random() * 0.5), { a: 0.015, hall: 1 });
+    },
+    raunen: (t) => zisch(t, 0.3, 1.1, 700, 1200, { q: 0.7, a: 0.25, hall: 1 }),
     wusch: (t) => zisch(t, 0.2, 0.16, 500, 2100, { q: 1.4, a: 0.03 }),
     tritt: (t) => zisch(t, 0.26, 0.22, 300, 1300, { q: 1.2, a: 0.04 }),
     wirbel: (t) => {
@@ -264,7 +277,14 @@ const ton = (() => {
     zuletzt[n] = t;
     K[n](t + 0.002);
   };
-  // Hintergrund: Wind und Feuer in der Arena, Zupfinstrument im Dojo, dazu Trommeln im Kampf
+  /* Hintergrund je Ort: wind = Rauschen (im Käfig klingt es wie eine Menschenmenge), zupfen = Saiteninstrument,
+     trommeln = im Kampf, knistern = Feuer, voegel = Gezwitscher */
+  const KLANGWELT = {
+    arena: { wind: { laut: 0.075, tief: 270 }, trommeln: true, knistern: true },
+    kaefig: { wind: { laut: 0.13, tief: 620 }, trommeln: true },
+    garten: { wind: { laut: 0.02, tief: 500 }, trommeln: true, zupfen: true, voegel: true },
+    dojo: { wind: { laut: 0.018, tief: 700 }, zupfen: true },
+  };
   function wetter() {
     if (!wind) {
       const s = C.createBufferSource(),
@@ -283,37 +303,55 @@ const ton = (() => {
       wind = { f, g };
     }
     const t = C.currentTime,
-      da = ort === 'dojo';
-    wind.g.gain.setTargetAtTime(da ? 0.018 : 0.075 + 0.045 * Math.sin(t * 0.37) + 0.025 * Math.sin(t * 0.91), t, 0.6);
-    wind.f.frequency.setTargetAtTime(da ? 700 : 270 + 110 * Math.sin(t * 0.29), t, 0.8);
+      { laut, tief } = KLANGWELT[ort].wind;
+    wind.g.gain.setTargetAtTime(laut * (1 + 0.6 * Math.sin(t * 0.37) + 0.33 * Math.sin(t * 0.91)), t, 0.6);
+    wind.f.frequency.setTargetAtTime(tief * (1 + 0.4 * Math.sin(t * 0.29)), t, 0.8);
   }
   const MUSTER = [1, 0, 0, 0.45, 0, 0.6, 0, 0, 0.9, 0, 0.35, 0, 0.6, 0, 0.45, 0.45],
     TOENE = [293.7, 311.1, 392, 440, 466.2, 587.3, 622.3];
   function musik() {
     const t = C.currentTime,
-      da = ort === 'dojo',
+      { zupfen, trommeln, knistern, voegel } = KLANGWELT[ort],
       kampf = state === 'fight' || state === 'finish' || state === 'intro';
     if (takt < t) takt = t + 0.05;
     while (takt < t + 0.25) {
       const s = schlag++;
-      if (da) {
+      if (zupfen) {
         if (s % 4 === 0 && Math.random() < 0.62)
           zupf(takt, 0.085, TOENE[(Math.random() * TOENE.length) | 0] * (Math.random() < 0.3 ? 0.5 : 1));
         if (s % 32 === 0) summ(takt, 0.12, 0.1, 900, 420, { typ: 'triangle', hall: 1 });
-        takt += 0.21;
-      } else {
-        if (kampf) {
-          const v = MUSTER[s % 16];
-          if (v) trommel(takt, v * (state === 'finish' ? 0.34 : 0.22), s % 16 === 8 ? 54 : 66);
-          if (s % 64 === 0) gong(takt, 0.05);
-        } else if (s % 32 === 0) trommel(takt, 0.16, 50);
-        if (Math.random() < 0.5) zisch(takt + Math.random() * 0.1, 0.018 + Math.random() * 0.03, 0.02, 2600, 1500);
-        takt += kampf ? 0.155 : 0.19;
       }
+      if (trommeln && kampf) {
+        const v = MUSTER[s % 16];
+        if (v) trommel(takt, v * (state === 'finish' ? 0.34 : 0.22), s % 16 === 8 ? 54 : 66);
+        if (s % 64 === 0) gong(takt, 0.05);
+      } else if (trommeln && !zupfen && s % 32 === 0) trommel(takt, 0.16, 50);
+      if (knistern && Math.random() < 0.5)
+        zisch(takt + Math.random() * 0.1, 0.018 + Math.random() * 0.03, 0.02, 2600, 1500);
+      if (voegel && Math.random() < 0.07) K.vogel(takt);
+      takt += zupfen ? 0.21 : kampf ? 0.155 : 0.19;
+    }
+  }
+  /* Eine Datei aus dem Ordner aufnahmen/ abspielen. Beim ersten Mal wird sie geladen */
+  const aufnahmen = {};
+  async function aufnahme(datei) {
+    if (!C || C.state !== 'running' || !an || bot) return;
+    aufnahmen[datei] ??= fetch('aufnahmen/' + datei)
+      .then((antwort) => (antwort.ok ? antwort.arrayBuffer() : Promise.reject(new Error(antwort.status))))
+      .then((daten) => C.decodeAudioData(daten));
+    try {
+      const quelle = C.createBufferSource();
+      quelle.buffer = await aufnahmen[datei];
+      quelle.connect(aus);
+      quelle.start();
+    } catch (e) {
+      delete aufnahmen[datei];
+      console.error('Aufnahme fehlt: ' + datei, e);
     }
   }
   return {
     spiel,
+    aufnahme,
     get an() {
       return an;
     },
@@ -357,6 +395,7 @@ const ton = (() => {
         if (a.hp !== undefined && f.hp < a.hp) {
           const w = a.hp - f.hp;
           spiel(f.block && w < 3 ? 'block' : w >= 12 ? 'hart' : 'treffer');
+          if (ort === 'kaefig' && w >= 8) spiel('raunen');
         }
         if (f.kreisel && !a.k) spiel('kreisel');
         if (f.starr && !a.s) spiel('laser');

@@ -225,6 +225,7 @@ function teamBild() {
   $('partner').hidden = !an || (body.dataset.schritt === '2' && modus === 'solo');
   $('partner').lastChild.textContent = KAEMPFER[paar(teamFigur(), mitWem[teamNr()])].name;
   $('turnierAn').hidden = modus !== 'solo';
+  arenaBild();
   if (modus === 'netz') return; // dort beschriftet netz.zeig() den Knopf
   $('go').disabled = !kannStarten();
   $('go').textContent = 'Kampf starten';
@@ -232,11 +233,7 @@ function teamBild() {
 }
 function teamSchalten() {
   tag = !tag;
-  if (modus === 'netz') {
-    netz.bereit = 0;
-    netz.zeig();
-    netz.takt();
-  }
+  netz.neuGewaehlt();
   teamBild();
 }
 function naechsterPartner() {

@@ -27,7 +27,7 @@
 <dl id="hWerte"><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd></dl>
 <p id="hZahl"></p></section>
 <div id="wohin"><div id="team"><button id="tagAn" aria-pressed="false"></button><button id="partner" hidden><small>Partner</small><span></span></button></div><button id="weiter">Auf in die Arena</button><button id="dojo">Training im Dojo</button></div>
-<section id="gegner"><button id="zurueck"><img id="ichBild" alt="" hidden><span><b id="ichName"></b><small>Anderer Kämpfer</small></span></button><div id="mList"><button data-modus="solo">Computer</button><button data-modus="lokal">Zu zweit</button><button data-modus="netz">Zwei Geräte</button></div><p id="tasten">Spieler 1 links: WASD und F, G, H, R, T. Spieler 2 rechts: Pfeile und J, K, L, U, I. Wechsel mit Q und O.</p><p id="netzText" role="status"></p><div id="los"><button id="go" disabled>Kampf starten</button><button id="turnierAn" disabled>Turnier starten</button></div></section>
+<section id="gegner"><button id="zurueck"><img id="ichBild" alt="" hidden><span><b id="ichName"></b><small>Anderer Kämpfer</small></span></button><div id="mList"><button data-modus="solo">Computer</button><button data-modus="lokal">Zu zweit</button><button data-modus="netz">Zwei Geräte</button></div><p id="tasten">Spieler 1 links: WASD und F, G, H, R, T. Spieler 2 rechts: Pfeile und J, K, L, U, I. Wechsel mit Q und O.</p><p id="netzText" role="status"></p><button id="ortWahl"><small>Arena</small><span></span></button><div id="los"><button id="go" disabled>Kampf starten</button><button id="turnierAn" disabled>Turnier starten</button></div></section>
 </main>
 <div id="pad" class="rad">
 <button data-k="up" class="o" aria-label="Springen (W)"><svg viewBox="0 0 10 10"><path d="m5 2 4 6H1z"/></svg></button>
@@ -40,6 +40,7 @@
 <button data-k="kick" class="r">Tritt<small>K</small></button><button data-k="block" class="u">Block<small>L</small></button>
 <button data-k="special" class="sp"><i id="meter"></i><span id="spName"></span><small>I</small></button></div></div>
 <div class="ecke" id="ecke0"></div><div class="ecke" id="ecke1"></div>
+<p class="spruch" id="spruch0" hidden></p><p class="spruch" id="spruch1" hidden></p>
 <p id="say" role="status"></p>
 <section id="plan" hidden><h2>Turnierplan</h2><ol id="runden"></ol><button id="antreten"></button></section>
 <div id="end" hidden><p id="stand"></p><button id="again"></button><button id="nochmal">Revanche</button><button id="back">Zur Auswahl</button></div>
@@ -69,6 +70,9 @@
 <script src="ton.js"></script>
 <script src="netzstand.js"></script>
 <script src="netz.js"></script>
+<script src="kaefig.js"></script>
+<script src="garten.js"></script>
+<script src="orte.js"></script>
 <script src="dojo.js"></script>
 <script src="wirkung.js"></script>
 <script src="spezial.js"></script>
@@ -82,6 +86,7 @@
 <script src="bewegung.js"></script>
 <script src="buehne.js"></script>
 <script src="turnier.js"></script>
+<script src="sprueche.js"></script>
 <script src="spiel.js"></script>
 <script src="pruefung.js"></script>
 <script src="start.js"></script>

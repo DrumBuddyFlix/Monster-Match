@@ -42,6 +42,10 @@ window.game = {
   get foes() {
     return foes;
   },
+  set arena(name) {
+    arenaWahl = name;
+    ortWechsel(name);
+  },
   set tag(an) {
     tag = an;
   },
@@ -52,6 +56,7 @@ window.game = {
       step(dt);
       effekte(dt);
       camera(dt);
+      sprueche.setze();
     }
     dojo.bild();
   },
