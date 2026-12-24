@@ -13,3 +13,4 @@ Das Spielen auf zwei Geräten funktioniert nur in Claude, alles andere überall.
 - `werte.js`: alle Figuren, Gegner und Kombinationen mit ihren Zahlen
 - `modelle/`: fertige 3D-Modelle, erzeugt mit `node werkstatt/figuren.mjs`
 - `index.html`: lädt die Skripte in der richtigen Reihenfolge. Jede Datei beginnt mit einer kurzen Erklärung
+- `fremd/`: three.js und die Schriften Barlow Condensed und Grenze Gotisch, jeweils mit Lizenz. Beim Spielen wird nichts von fremden Servern geladen

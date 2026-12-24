@@ -3,8 +3,9 @@
 <title>Monster Match</title>
 <meta name="claude:search" content="Monster Match: ein düsteres 3D-Arcade-Kampfspiel im Stil von Tekken mit eigenen Monstern. Auf einer Drehscheibe wählt man seinen Kämpfer, Power Papi, Mega Mami mit dem Laserblick, den geflügelten Granitkoloss Bira, das Pflanzenmonster Mr. Big Plant, den Wasserkönig King Koralle, die Olle Oma mit dem Gehstock den Wilden Weihnachtsmann mit der Geschenkbombe oder das Fußballmonster Jona mit dem Monsterschuss, vergleicht Werte wie Tempo, Schlagkraft und Zähigkeit und tritt gegen drei Computergegner an: Sparringspartner, Rummelboxer oder Pro. Allein oder zu zweit geht auch Tag-Team, zwei Figuren je Seite. Zu zweit spielt man an einer Tastatur oder live auf zwei Geräten. Gekämpft wird bei Mondschein im Gerippe eines Riesen, mit Spezialmoves, Tastenkombinationen und Finish-Move bis zum K.o. Im Dojo übt man die Tricks Schritt für Schritt.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Grenze+Gotisch:wght@700&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="fremd/barlow-condensed-latin-500-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fremd/barlow-condensed-latin-700-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fremd/grenze-gotisch-latin-700-normal.woff2" crossorigin>
 <link rel="preload" as="image" href="logo.webp">
 <link rel="stylesheet" href="stil.css">
 </head><body>
@@ -44,7 +45,7 @@
 <div id="end" hidden><p id="stand"></p><button id="again"></button><button id="nochmal">Revanche</button><button id="back">Zur Auswahl</button></div>
 <div id="load" role="status"><h1><img src="logo.webp" alt="Monster Match" width="1400" height="703"></h1><p>Die Monster erwachen …</p><div><i id="lb"></i></div></div>
 <script>addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')window.dateiFehlt=true},true)</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="fremd/three.min.js"></script>
 <script src="werte.js"></script>
 <script src="stoffe.js"></script>
 <script src="muster.js"></script>

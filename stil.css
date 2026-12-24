@@ -1,3 +1,22 @@
+/* Schriften liegen im Projekt, damit beim Spielen nichts von fremden Servern geladen wird */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 500;
+  font-display: swap;
+  src: url('fremd/barlow-condensed-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 700;
+  font-display: swap;
+  src: url('fremd/barlow-condensed-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Grenze Gotisch';
+  font-weight: 700;
+  font-display: swap;
+  src: url('fremd/grenze-gotisch-latin-700-normal.woff2') format('woff2');
+}
 :root {
   color-scheme: dark;
   --ink: #0d0a0a;
