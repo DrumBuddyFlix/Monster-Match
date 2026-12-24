@@ -39,6 +39,8 @@ function verbindeKnoepfe() {
     go: () => (modus === 'netz' ? netz.klar() : fight()),
     turnierAn: turnier.beginne,
     antreten: turnier.kaempfe,
+    treffAuf: netz.eroeffne,
+    treffAb: netz.abbrechen,
     dojo: training,
     gegenwehr: dojo.umschalten,
     listeAn: dojo.listeUmschalten,
@@ -52,6 +54,11 @@ function verbindeKnoepfe() {
   };
   for (const [id, tu] of Object.entries(KLICK)) $(id).onclick = () => tu();
   document.querySelectorAll('[data-modus]').forEach((b) => (b.onclick = () => setzeModus(b.dataset.modus)));
+  $('treffZu').onsubmit = (e) => {
+    e.preventDefault();
+    $('treffEingabe').blur(); // Bildschirmtastatur wegklappen
+    netz.trittBei($('treffEingabe').value.trim());
+  };
   $('menu').addEventListener('click', (e) => e.target.closest('button') && ton.spiel('klick'));
   tonBild(ton.an);
   verbindeVollbild($('voll'));

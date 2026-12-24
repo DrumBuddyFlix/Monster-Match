@@ -108,8 +108,10 @@ const packeFigur = (f) => [
   packeFlug(f.flug),
   f.nass > 0 ? rundeAuf3(f.nass) : 0,
 ];
+const istFigurenliste = (liste) => Array.isArray(liste) && liste.length >= 16 && alleZahlen(liste.slice(0, 15));
+/* Ohne zwei vollständige Figuren ist ein Stand unbrauchbar */
+const istStand = (s) => Array.isArray(s?.f) && s.f.length === 2 && s.f.every(istFigurenliste);
 function folgeFigur(f, liste, dt) {
-  if (!Array.isArray(liste) || liste.length < 16 || !alleZahlen(liste.slice(0, 15))) return;
   const [x, z, y, hp, meter, move, mt, angriffNr, hit, lage, down, dead, block, duck, walk, flug, nass] = liste;
   f.pos.x += (x - f.pos.x) * annaeherung(20, dt);
   f.pos.z += (z - f.pos.z) * annaeherung(20, dt);
@@ -217,11 +219,11 @@ const EFFEKTE = {
   K: (p, nr) => fang(p, spielerNr(nr)),
   P: (p, nr) => strahl.lache(p, spielerNr(nr)),
   T: (p, anzahl, kraft) => strahl.spritz(p, begrenzt(anzahl, 40), begrenzt(kraft, 6)),
-  G: (p, x, z, nr, art) => wurf.los(spielerNr(nr), ARTEN[begrenzt(art, ARTEN.length - 1)], V3(x, 0, z)),
+  G: (p, x, z, nr, art) => wurf.los(spielerNr(nr), ARTEN[begrenzt(art, ARTEN.length - 1) | 0], V3(x, 0, z)),
   H: (p, nr) => wurf.treffer(spielerNr(nr)),
 };
 let letzterEffekt = 0; // Nummer des letzten gezeigten, damit keiner doppelt kommt
-const effekteAb = (liste) => (letzterEffekt = liste?.length ? liste[liste.length - 1][0] : 0);
+const effekteAb = (liste) => (letzterEffekt = Array.isArray(liste) ? liste[liste.length - 1]?.[0] || 0 : 0);
 function zeigeEffekt(eintrag) {
   if (!Array.isArray(eintrag)) return;
   const [nr, art, x, y, z, ...werte] = eintrag;

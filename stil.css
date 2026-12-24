@@ -1873,3 +1873,77 @@ body.kampf[data-modus='lokal'] .ecke {
     padding: 5px 11px 6px;
   }
 }
+
+/* Zwei Geräte außerhalb von Claude: mit einem Code zusammenfinden */
+#treffpunkt,
+#wartet {
+  display: none;
+  gap: 8px;
+}
+[data-modus='netz'][data-treff='wahl'] #treffpunkt {
+  display: grid;
+}
+[data-modus='netz']:is([data-treff='sucht'], [data-treff='wartet'], [data-treff='pause'], [data-treff='verbunden'])
+  #wartet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* Erst trennen, dann etwas anderes spielen */
+[data-modus='netz']:is([data-treff='sucht'], [data-treff='wartet'], [data-treff='pause'], [data-treff='verbunden'])
+  #mList {
+  display: none;
+}
+[data-treff]:not([data-treff='wartet']) #treffCode {
+  display: none;
+}
+#treffAuf {
+  border-color: var(--gold);
+}
+#treffZu {
+  display: flex;
+  gap: 8px;
+}
+#treffZu button {
+  flex: 1;
+  padding: 0 8px;
+}
+#treffEingabe {
+  width: 96px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  color: var(--ink);
+  background: var(--bone);
+  border: 0;
+  border-radius: 0;
+}
+#treffEingabe::placeholder {
+  font-size: 17px;
+  letter-spacing: 0;
+  color: var(--ink);
+  opacity: 0.6;
+}
+#treffCode {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+}
+#wartet button {
+  padding: 0 14px;
+  margin-left: auto;
+}
+/* Solange man sich noch sucht, gibt es nichts zu starten */
+[data-modus='netz']:is([data-treff='sucht'], [data-treff='wahl'], [data-treff='wartet'], [data-treff='pause']) #los {
+  display: none;
+}
+@media (max-height: 480px) {
+  [data-modus='netz'][data-treff='wahl'] #gegner #team {
+    display: none;
+  }
+}

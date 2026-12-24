@@ -123,6 +123,7 @@ addEventListener('keydown', (e) => {
   if (!e.repeat) press(k, true, p);
 });
 function menueTaste(e) {
+  if (e.target.id === 'treffEingabe') return;
   if (e.code === 'Escape' && body.dataset.schritt === '2') $('zurueck').click();
   const k = TASTEN[e.code];
   if (k !== 'left' && k !== 'right') return;

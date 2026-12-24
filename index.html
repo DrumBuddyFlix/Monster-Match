@@ -27,7 +27,7 @@
 <dl id="hWerte"><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd></dl>
 <p id="hZahl"></p></section>
 <div id="wohin"><div id="team"><button id="tagAn" aria-pressed="false"></button><button id="partner" hidden><small>Partner</small><span></span></button></div><button id="weiter">Auf in die Arena</button><button id="dojo">Training im Dojo</button></div>
-<section id="gegner"><button id="zurueck"><img id="ichBild" alt="" hidden><span><b id="ichName"></b><small>Anderer Kämpfer</small></span></button><div id="mList"><button data-modus="solo">Computer</button><button data-modus="lokal">Zu zweit</button><button data-modus="netz">Zwei Geräte</button></div><p id="tasten">Spieler 1 links: WASD und F, G, H, R, T. Spieler 2 rechts: Pfeile und J, K, L, U, I. Wechsel mit Q und O.</p><p id="netzText" role="status"></p><button id="ortWahl"><small>Arena</small><span></span></button><div id="los"><button id="go" disabled>Kampf starten</button><button id="turnierAn" disabled>Turnier starten</button></div></section>
+<section id="gegner"><button id="zurueck"><img id="ichBild" alt="" hidden><span><b id="ichName"></b><small>Anderer Kämpfer</small></span></button><div id="mList"><button data-modus="solo">Computer</button><button data-modus="lokal">Zu zweit</button><button data-modus="netz">Zwei Geräte</button></div><p id="tasten">Spieler 1 links: WASD und F, G, H, R, T. Spieler 2 rechts: Pfeile und J, K, L, U, I. Wechsel mit Q und O.</p><p id="netzText" role="status"></p><div id="treffpunkt"><button id="treffAuf">Spiel eröffnen</button><form id="treffZu"><input id="treffEingabe" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Code" aria-label="Code vom anderen Gerät"><button>Mitspielen</button></form></div><div id="wartet"><output id="treffCode"></output><button id="treffAb">Abbrechen</button></div><button id="ortWahl"><small>Arena</small><span></span></button><div id="los"><button id="go" disabled>Kampf starten</button><button id="turnierAn" disabled>Turnier starten</button></div></section>
 </main>
 <div id="pad" class="rad">
 <button data-k="up" class="o" aria-label="Springen (W)"><svg viewBox="0 0 10 10"><path d="m5 2 4 6H1z"/></svg></button>
@@ -69,6 +69,7 @@
 <script src="wurf.js"></script>
 <script src="ton.js"></script>
 <script src="netzstand.js"></script>
+<script src="leitung.js"></script>
 <script src="netz.js"></script>
 <script src="kaefig.js"></script>
 <script src="garten.js"></script>

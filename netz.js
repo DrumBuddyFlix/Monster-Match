@@ -2,6 +2,8 @@
    Zwei Geräte finden sich und spielen gegeneinander. Eines rechnet den Kampf (rolle „host“, Spieler 1), das andere schickt nur
    seine Tasten und zeigt das Ergebnis (rolle „gast“, Spieler 2). Was genau übertragen wird, steht in netzstand.js.
 
+   In Claude finden sich beide von selbst im gemeinsamen Raum, sonst über einen Code (leitung.js).
+
    Jedes Gerät hält im gemeinsamen Raum einen kurzen Eintrag über sich bereit:
    netz = 1 macht mit             h = gewählte Figur        g = Tag-Team an
    mit  = mit wem                 p = Partner im Tag-Team   i = gehaltene Tasten
@@ -25,7 +27,11 @@ const netz = (() => {
     fx: [], // letzte Effekte für den Gast
     fn: 0, // laufende Nummer dazu
   };
+  const inClaude = () => !!window.claude?.use;
   let raum = null;
+  let code = ''; // unter dem der andere dazukommen kann
+  let sucht = false; // Verbindung wird gerade aufgebaut
+  let versuch = 0; // der wievielte Aufbau
   let partner = null;
   let runde = 0;
   let getippt = niemalsGetippt();
@@ -39,6 +45,8 @@ const netz = (() => {
   const ichId = () => raum?.peers().find((p) => p.sameTab)?.peer;
   const machtMit = (p) => p && p.kind === 'viewer' && p.presence.netz === 1;
   const istFigur = (i) => Number.isInteger(i) && i >= 0 && i < KAEMPFER.length;
+
+  const arenaVon = (dort) => (Number.isInteger(dort.o) && ORTSNAMEN[dort.o]) || arenaWahl;
 
   /* ---------- Eintrag im Raum ---------- */
   function gehalten() {
@@ -96,7 +104,7 @@ const netz = (() => {
     if (dort?.mit === me) {
       pruefeRueckkehr(dort);
       if (me < partner.peer) alsHost(dort);
-      else if (Array.isArray(dort.s?.f)) alsGast(dort);
+      else if (istStand(dort.s)) alsGast(dort);
     }
     n.zeig();
     sag();
@@ -152,7 +160,7 @@ const netz = (() => {
       const h1 = istFigur(dort.h) ? dort.h : 0;
       const teams = leseTeams(Array.isArray(s.g) && s.g.every(Number.isInteger) ? s.g : TEAMS_LEER);
       effekteAb(s.x);
-      ortWechsel(ORTSNAMEN[dort.o] || arenaWahl);
+      ortWechsel(arenaVon(dort));
       beginne({
         rolle: 'gast',
         h1,
@@ -177,32 +185,87 @@ const netz = (() => {
   async function holeRaum() {
     const zuLange = new Promise((fertig) => setTimeout(() => fertig(null), 12000));
     try {
-      return window.claude?.use ? await Promise.race([window.claude.use('room'), zuLange]) : null;
+      return await Promise.race([window.claude.use('room'), zuLange]);
     } catch {
       return null;
     }
   }
+  /* Mit jedem Raum fängt alles neu an, sonst hält sich der andere für schon bereit oder die Runde für schon gespielt */
+  function betrete(neu) {
+    raum = neu;
+    partner = null;
+    runde = n.bereit = 0;
+    zuletzt = '';
+    raum.onPeers(({ peers }) => schau(peers), getrennt);
+  }
+  function melde() {
+    zuletzt = '';
+    sag();
+    schau(raum.peers());
+  }
+  /* Mit einem Code: verbindung ist leitung.eroeffne oder leitung.trittBei */
+  async function verbinde(verbindung) {
+    if (sucht) return;
+    const meiner = ++versuch;
+    sucht = true;
+    fehler = '';
+    n.zeig();
+    let gefunden = null;
+    try {
+      gefunden = await verbindung();
+    } catch (e) {
+      if (meiner === versuch) fehler = e.message;
+    }
+    if (meiner !== versuch) return; // inzwischen abgebrochen
+    sucht = false;
+    if (gefunden) {
+      code = gefunden.code || '';
+      betrete(gefunden.raum);
+      if (modus === 'netz') melde();
+    }
+    n.zeig();
+  }
   function getrennt() {
-    fehler = 'Die Verbindung wurde beendet. Bitte die Seite neu laden.';
+    fehler = inClaude()
+      ? 'Die Verbindung wurde beendet. Bitte die Seite neu laden.'
+      : 'Die Verbindung ist abgerissen. Verbindet euch einfach neu.';
+    if (!inClaude()) leitung.trenne();
     raum = null;
     partner = null;
     if (modus === 'netz' && state !== 'menu') menu();
     n.zeig();
   }
 
-  function hinweis() {
-    if (!raum) return fehler || 'Verbindung wird aufgebaut …';
-    if (!partner)
-      return (
-        fehler ||
-        'Öffne diese Seite auf dem zweiten Gerät und tippe dort auch auf „Zwei Geräte“. Ihr findet euch automatisch.'
-      );
+  /* Wie weit man mit dem Verbinden ist. Danach richtet sich auch, welche Knöpfe zu sehen sind (stil.css) */
+  function treffZustand() {
+    if (sucht) return 'sucht';
+    if (!raum) return inClaude() ? 'sucht' : 'wahl';
+    if (partner) return 'verbunden';
+    return inClaude() || code ? 'wartet' : 'pause';
+  }
+  function verbundenText() {
     const dort = partner.presence;
     const figur = (KAEMPFER[dort.h | 0] || KAEMPFER[0]).name;
     const team = n.tagDort ? ' (Tag-Team)' : '';
     const bereit = dort.b ? ' und ist bereit.' : '.';
-    const wo = ORTE[(ichId() < partner.peer ? '' : ORTSNAMEN[dort.o]) || arenaWahl].name;
-    return `${fehler ? fehler + ' ' : ''}Verbunden. Dein Gegenüber wählt ${figur}${team}${bereit} Gekämpft wird hier: ${wo}.`;
+    const wo = ORTE[ichId() < partner.peer ? arenaWahl : arenaVon(dort)].name;
+    return `Verbunden. Dein Gegenüber wählt ${figur}${team}${bereit} Gekämpft wird hier: ${wo}.`;
+  }
+  const HINWEIS = {
+    sucht: () => 'Verbindung wird aufgebaut …',
+    wahl: () => 'Einer eröffnet, der andere gibt den Code ein.',
+    wartet: () =>
+      inClaude()
+        ? 'Öffne diese Seite auf dem zweiten Gerät und tippe dort auch auf „Zwei Geräte“. Ihr findet euch automatisch.'
+        : 'Gib diesen Code auf dem zweiten Gerät ein:',
+    pause: () => 'Verbunden. Der andere ist gerade nicht in der Auswahl.',
+    verbunden: verbundenText,
+  };
+  function hinweis() {
+    const zustand = treffZustand();
+    // Der Code muss immer dabeistehen, sonst reicht der Fehler allein
+    if (fehler && zustand !== 'verbunden' && (inClaude() || zustand !== 'wartet')) return fehler;
+    return (fehler ? fehler + ' ' : '') + HINWEIS[zustand]();
   }
 
   return Object.assign(n, {
@@ -214,8 +277,9 @@ const netz = (() => {
       n.takt();
     },
     async an() {
-      $('netzText').textContent = 'Verbindung wird aufgebaut …';
+      n.zeig();
       if (!raum) {
+        if (!inClaude()) return;
         const gefunden = await holeRaum();
         if (modus !== 'netz') return;
         if (!gefunden) {
@@ -224,12 +288,24 @@ const netz = (() => {
           n.zeig();
           return;
         }
-        raum = gefunden;
-        raum.onPeers(({ peers }) => schau(peers), getrennt);
+        betrete(gefunden);
       }
-      zuletzt = '';
-      sag();
-      schau(raum.peers());
+      melde();
+    },
+    eroeffne: () => verbinde(leitung.eroeffne),
+    trittBei(eingabe) {
+      if (/^\d{4}$/.test(eingabe)) return verbinde(() => leitung.trittBei(eingabe));
+      fehler = 'Der Code hat vier Ziffern.';
+      n.zeig();
+    },
+    abbrechen() {
+      versuch++;
+      leitung.trenne();
+      raum = partner = null;
+      n.bereit = 0;
+      sucht = false;
+      fehler = '';
+      n.zeig();
     },
     aus() {
       if (raum) {
@@ -258,6 +334,9 @@ const netz = (() => {
       $('go').disabled = !partner || !alleDa();
       $('go').textContent = n.bereit ? 'Warte auf Mitspieler …' : 'Bereit';
       $('netzText').textContent = hinweis();
+      body.dataset.treff = inClaude() ? '' : treffZustand();
+      $('treffCode').textContent = code;
+      $('treffAb').textContent = partner ? 'Trennen' : 'Abbrechen';
     },
     /* Jedes Bild: Tasten und Auswahl melden */
     takt() {
