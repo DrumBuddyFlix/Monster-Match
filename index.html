@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Monster Match</title>
+<meta name="claude:search" content="Monster Match: ein düsteres 3D-Arcade-Kampfspiel im Stil von Tekken mit eigenen Monstern. Auf einer Drehscheibe wählt man seinen Kämpfer, Power Papi, Mega Mami mit dem Laserblick, den geflügelten Granitkoloss Bira, das Pflanzenmonster Mr. Big Plant, den Wasserkönig King Koralle, die Olle Oma mit dem Gehstock den Wilden Weihnachtsmann mit der Geschenkbombe oder das Fußballmonster Jona mit dem Monsterschuss, vergleicht Werte wie Tempo, Schlagkraft und Zähigkeit und tritt gegen drei Computergegner an: Sparringspartner, Rummelboxer oder Pro. Allein oder zu zweit geht auch Tag-Team, zwei Figuren je Seite. Zu zweit spielt man an einer Tastatur oder live auf zwei Geräten. Gekämpft wird bei Mondschein im Gerippe eines Riesen, mit Spezialmoves, Tastenkombinationen und Finish-Move bis zum K.o. Im Dojo übt man die Tricks Schritt für Schritt.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Grenze+Gotisch:wght@700&display=swap">
+<link rel="preload" as="image" href="logo.webp">
+<link rel="stylesheet" href="stil.css">
+</head><body>
+<canvas id="c" aria-label="Monster Match Arena"></canvas>
+<header>
+<div><div class="bar" id="b1" role="img"><em>1P</em><b></b></div><div class="part" id="t1" hidden><span></span><i></i></div><h1 id="n1">Power Papi</h1></div>
+<div class="foe"><div class="bar" id="b2" role="img"><em>2P</em><b></b></div><div class="part" id="t2" hidden><span></span><i></i></div><h2 id="n2"></h2></div>
+</header>
+<button id="menuBtn">Menü</button>
+<button id="voll" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<button id="ton" aria-pressed="true" aria-label="Ton ausschalten"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="w" d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<aside id="training"><ul id="uebung"></ul><div id="blaettern"><button id="uebungZurueck" aria-label="Vorige Übung"><svg viewBox="0 0 10 10"><path d="M7 1 2 5l5 4z"/></svg></button><button id="uebungWeiter" aria-label="Nächste Übung"><svg viewBox="0 0 10 10"><path d="m3 1 5 4-5 4z"/></svg></button><button id="listeAn"></button><button id="gegenwehr"></button></div><p id="taste" role="status"></p></aside>
+<main id="menu">
+<h1 id="titel"><img src="logo.webp" alt="Monster Match" width="1400" height="703"></h1>
+<section id="wahl"><p id="hFrage"></p>
+<div id="kopf"><button id="prev" aria-label="Vorige Figur"><svg viewBox="0 0 10 10"><path d="M7 1 2 5l5 4z"/></svg></button><h2 id="hName"></h2><button id="next" aria-label="Nächste Figur"><svg viewBox="0 0 10 10"><path d="m3 1 5 4-5 4z"/></svg></button></div>
+<p id="hKlasse"></p>
+<p id="hText"></p>
+<dl id="hWerte"><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd><dt></dt><dd><i></i></dd></dl>
+<p id="hZahl"></p></section>
+<div id="wohin"><div id="team"><button id="tagAn" aria-pressed="false"></button><button id="partner" hidden><small>Partner</small><span></span></button></div><button id="weiter">Auf in die Arena</button><button id="dojo">Training im Dojo</button></div>
+<section id="gegner"><button id="zurueck"><img id="ichBild" alt="" hidden><span><b id="ichName"></b><small>Anderer Kämpfer</small></span></button><div id="mList"><button data-modus="solo">Computer</button><button data-modus="lokal">Zu zweit</button><button data-modus="netz">Zwei Geräte</button></div><p id="tasten">Spieler 1 links: WASD und F, G, H, R, T. Spieler 2 rechts: Pfeile und J, K, L, U, I. Wechsel mit Q und O.</p><p id="netzText" role="status"></p><div id="los"><button id="go" disabled>Kampf starten</button><button id="turnierAn" disabled>Turnier starten</button></div></section>
+</main>
+<div id="pad" class="rad">
+<button data-k="up" class="o" aria-label="Springen (W)"><svg viewBox="0 0 10 10"><path d="m5 2 4 6H1z"/></svg></button>
+<button data-k="left" class="l" aria-label="Links (A)"><svg viewBox="0 0 10 10"><path d="M2 5l6-4v8z"/></svg></button>
+<button data-k="right" class="r" aria-label="Rechts (D)"><svg viewBox="0 0 10 10"><path d="M8 5 2 9V1z"/></svg></button>
+<button data-k="down" class="u" aria-label="Ducken (S)"><svg viewBox="0 0 10 10"><path d="M5 8 1 2h8z"/></svg></button>
+<i class="nabe"></i></div>
+<div id="act"><button data-k="tag" class="tagT">Wechsel<small>Q</small></button><div class="rad">
+<button data-k="step" class="o">Ausweichen<small>E</small></button><button data-k="punch" class="l">Schlag<small>J</small></button>
+<button data-k="kick" class="r">Tritt<small>K</small></button><button data-k="block" class="u">Block<small>L</small></button>
+<button data-k="special" class="sp"><i id="meter"></i><span id="spName"></span><small>I</small></button></div></div>
+<div class="ecke" id="ecke0"></div><div class="ecke" id="ecke1"></div>
+<p id="say" role="status"></p>
+<section id="plan" hidden><h2>Turnierplan</h2><ol id="runden"></ol><button id="antreten"></button></section>
+<div id="end" hidden><p id="stand"></p><button id="again"></button><button id="nochmal">Revanche</button><button id="back">Zur Auswahl</button></div>
+<div id="load" role="status"><h1><img src="logo.webp" alt="Monster Match" width="1400" height="703"></h1><p>Die Monster erwachen …</p><div><i id="lb"></i></div></div>
+<script>addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')window.dateiFehlt=true},true)</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="werte.js"></script>
+<script src="stoffe.js"></script>
+<script src="muster.js"></script>
+<script src="material.js"></script>
+<script src="zustand.js"></script>
+<script src="grafik.js"></script>
+<script src="himmel.js"></script>
+<script src="licht.js"></script>
+<script src="arena.js"></script>
+<script src="partikel.js"></script>
+<script src="bild.js"></script>
+<script src="figuren.js"></script>
+<script src="tricks.js"></script>
+<script src="fussball.js"></script>
+<script src="hud.js"></script>
+<script src="wurzel.js"></script>
+<script src="laser.js"></script>
+<script src="strahl.js"></script>
+<script src="funken.js"></script>
+<script src="wurf.js"></script>
+<script src="ton.js"></script>
+<script src="netzstand.js"></script>
+<script src="netz.js"></script>
+<script src="dojo.js"></script>
+<script src="wirkung.js"></script>
+<script src="spezial.js"></script>
+<script src="kampf.js"></script>
+<script src="tagteam.js"></script>
+<script src="computer.js"></script>
+<script src="eingabe.js"></script>
+<script src="auswahl.js"></script>
+<script src="kamera.js"></script>
+<script src="anzeige.js"></script>
+<script src="bewegung.js"></script>
+<script src="buehne.js"></script>
+<script src="turnier.js"></script>
+<script src="spiel.js"></script>
+<script src="pruefung.js"></script>
+<script src="start.js"></script>
+<script>if(window.dateiFehlt||!window.game)document.querySelector('#load p').textContent='3D startet auf diesem Gerät leider nicht. Bitte die Seite neu laden oder einen anderen Browser probieren.'</script>
+</body></html>
