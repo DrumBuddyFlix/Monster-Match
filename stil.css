@@ -30,12 +30,20 @@
 * {
   box-sizing: border-box;
   min-width: 0;
+  touch-action: none; /* kein Zoomen und Schieben durch den Browser, siehe beruehrung.js */
+}
+[data-vergroessert] * {
+  touch-action: pinch-zoom;
 }
 [hidden] {
   display: none !important;
 }
 html,
 body {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
   height: 100%;
   margin: 0;
   overflow: hidden;
@@ -53,7 +61,6 @@ canvas {
   width: 100%;
   height: 100%;
   display: block;
-  touch-action: none;
 }
 h1,
 h2,
@@ -1354,7 +1361,6 @@ dd {
   width: var(--rad);
   height: var(--rad);
   border-radius: 50%;
-  touch-action: none;
   filter: drop-shadow(0 4px 12px #0009);
   user-select: none;
   -webkit-user-select: none;
@@ -1365,7 +1371,6 @@ dd {
   border-radius: 0;
   padding: 0;
   min-height: 0;
-  touch-action: none;
   font-size: 15px;
   line-height: 1.05;
   background: #1b1514e0;
@@ -1500,7 +1505,6 @@ dd {
   padding: 0 16px;
   font-size: 16px;
   line-height: 1.05;
-  touch-action: none;
   background: #4a2470e6;
 }
 .tagT small {
@@ -1703,6 +1707,7 @@ body.kampf[data-modus='lokal'] .ecke {
   width: min(820px, calc(100vw - 32px));
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
+  touch-action: pan-y;
   padding: 16px 22px 20px;
   display: grid;
   gap: 12px;
@@ -1908,7 +1913,12 @@ body.kampf[data-modus='lokal'] .ecke {
   flex: 1;
   padding: 0 8px;
 }
+#plan * {
+  touch-action: pan-y;
+}
 #treffEingabe {
+  user-select: text;
+  -webkit-user-select: text;
   width: 96px;
   min-height: 44px;
   font: inherit;
