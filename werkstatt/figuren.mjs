@@ -2,7 +2,7 @@ import {BONES,Modell,ell,box,cap,cyl,noise,fbm,rotM,mul} from './kern.mjs';
 import {writeFileSync} from 'fs';
 const S={sym:true},SUB={sub:true},{sin,cos,abs,max,min,sqrt,PI,hypot}=Math;
 // Materialnummern, Aussehen siehe stoffe.js
-export const M={haut:0,ringel:1,hose:2,guertel:3,gummi:4,leder:5,wolle:6,teal:7,blau:8,auge:9,pupille:10,iris:11,zahn:12,granit:13,basalt:14,fluegel:15,gold:16,diamant:17,eis:18,obsidian:19,sack:20,seil:21,haut2:22,rotleder:23,streifen:24,panzer:25,glut:26,socke:27,fels:28,knochen:29,boden:30,mund:31,blatt:32,ranke:33,tentakel:34,goldhaut:35,weiss:36,fell:37,saft:38,kralle:39,ringel2:40,haut3:41,klar:42,iris2:43,haar:44,wolle2:45,lila:46,pink:47,lippe:48,hose2:49,lid:50,wasser:51,gischt:52,koralle:53,perle:54,koenigsgold:57,bluemchen:58,strick:59,altehaut:60,grauhaar:61,holz:62,samt:63,pelz:64,tatami:65,papier:66,laterne:67,trikot:68,gruen:69,blond:70,hellehaut:71,fussballschuh:72,fussball:73,matte:74,kies:75,gras:76,nadeln:77,rinde:78,bluete:79,gartenstein:80,zinnober:81,teich:82};
+export const M={haut:0,ringel:1,hose:2,guertel:3,gummi:4,leder:5,wolle:6,teal:7,blau:8,auge:9,pupille:10,iris:11,zahn:12,granit:13,basalt:14,fluegel:15,gold:16,diamant:17,eis:18,obsidian:19,sack:20,seil:21,haut2:22,rotleder:23,streifen:24,panzer:25,glut:26,socke:27,fels:28,knochen:29,boden:30,mund:31,blatt:32,ranke:33,tentakel:34,goldhaut:35,weiss:36,fell:37,saft:38,kralle:39,ringel2:40,haut3:41,klar:42,iris2:43,haar:44,wolle2:45,lila:46,pink:47,lippe:48,hose2:49,lid:50,wasser:51,gischt:52,koralle:53,perle:54,koenigsgold:57,bluemchen:58,strick:59,altehaut:60,grauhaar:61,holz:62,samt:63,pelz:64,tatami:65,papier:66,laterne:67,trikot:68,gruen:69,blond:70,hellehaut:71,fussballschuh:72,fussball:73,matte:74,kies:75,gras:76,nadeln:77,rinde:78,bluete:79,gartenstein:80,zinnober:81,teich:82,anzug:83,hemd:84,chrom:85,lackleder:86};
 const hand=(m,r,mat,q,h=.016)=>{const x=r.sh[0]+r.ua+r.fa,y=r.sh[1],z=r.sh[2],k=x+r.ha,pr=[['hL',box([x+r.ha*.5,y,z],[r.ha*.62,q*1.45,q*.72],q*.6),S],['fL',cap([x-.05,y,z],[x+.02,y,z],q*.85,q*.9),S],
   ['hL',cap([x+r.ha*.35,y+q*1.2,z+q*.3],[x+r.ha*1.05,y+q*2.1,z+q*.75],q*.55,q*.45),S]];
  for(const i of[-1,0,1])pr.push(['gL',cap([k,y+i*q,z],[k+r.fi,y+i*q*1.12,z],q*.52,q*.48),S],['jL',cap([k+r.fi,y+i*q*1.12,z],[k+r.fi*1.85,y+i*q*1.18,z],q*.47,q*.38),S]);
@@ -301,7 +301,7 @@ function koralle(){const m=new Modell(),r={hip:1.04,torso:1.20,head:1.98,sh:[.43
   for(const s of[1,-1]){m.rohr('hR',M.koenigsgold,kurve([p(0,.78),p(.12*s,.80),p(.185*s,.90),p(.165*s,1.04),p(.18*s,1.22)],14),[.034,.034,.034,.033,.033,.032,.031,.030,.030,.029,.029,.040,.028,.015,.002],{u:8});ast('hR',[p(.17*s,.87),p(.235*s,.89,.02),p(.265*s,.96,.02)],.016)}}
  return[m,r]}
 // Freundliche Augen mit Lid: c = Mitte der rechten Hälfte (wird gespiegelt), g = Größe
-const augen=(m,c,g,haut,o={})=>{for(const q of[1,-1]){const k=[q*c[0],c[1],c[2]];m.kugel('head',M.klar,k,[g,g*.95,g*.85],{u:22,v:14});m.kugel('head',o.iris??M.blau,[k[0]-q*g*.08,k[1],k[2]+g*.50],[g*.50,g*.54,g*.40],{u:16,v:10});m.kugel('head',M.pupille,[k[0]-q*g*.09,k[1],k[2]+g*.66],[g*.27,g*.30,g*.27],{u:12,v:8});m.kugel('head',M.klar,[k[0]+g*.12,k[1]+g*.24,k[2]+g*.88],g*.10,{u:8,v:6});m.kugel('head',haut,k,[g*1.08,g*1.05,g*.95],{t0:0,t1:o.lid??1.0,rot:[.40,0,-q*(o.kipp??.1)],u:20,v:9})}};
+const augen=(m,c,g,haut,o={})=>{for(const q of[1,-1]){const k=[q*c[0],c[1],c[2]];m.kugel('head',M.klar,k,[g,g*.95,g*.85],{u:22,v:14});m.kugel('head',o.iris??M.blau,[k[0]-q*g*.08,k[1],k[2]+g*.50],[g*.50,g*.54,g*.40],{u:16,v:10});m.kugel('head',M.pupille,[k[0]-q*g*.09,k[1],k[2]+g*.66],[g*.27,g*.30,g*.27],{u:12,v:8});if(o.glanz!==false)m.kugel('head',M.klar,[k[0]+g*.12,k[1]+g*.24,k[2]+g*.88],g*.10,{u:8,v:6});m.kugel('head',haut,k,[g*1.08,g*1.05,g*.95],{t0:0,t1:o.lid??1.0,rot:[.40,0,-q*(o.kipp??.1)],u:20,v:9})}};
 const stiefel=(m,x,mat,sohle,o={})=>{const w=o.w||.115,l=o.l||.34;for(const q of[1,-1]){const b=q>0?'tL':'tR',X=q*x;m.form({mat,h:.023,k:.07,prims:[[b,ell([X,.12,.02],[w,.11,w*1.25])],[b,cap([X,.09,.08],[X,.085,l],w*.80,w*.86)],[b,box([X,-.12,.1],[.4,.15,.9],.01),SUB],[b,cyl([X,.2,0],w*.96,o.schaft||.06,.03)]]});m.form({mat:sohle,h:.023,k:.03,ao:false,prims:[[b,cap([X,.03,-.05],[X,.03,l+.01],w*.88,w*.93)],[b,box([X,.2,.1],[.4,.155,.9],.01),SUB],[b,box([X,-.2,.1],[.4,.203,.9],.003),SUB]]})}};
 /* ===== DIE OLLE OMA ===== Buckel über rig.buckel, Stock liegt in der rechten Hand */
 function oma(){const m=new Modell(),r={hip:.76,torso:.90,head:1.42,sh:[.285,1.27,0],ua:.28,fa:.27,ha:.10,fi:.07,leg:[.13,.72],th:.29,sn:.27,fuss:.16,radius:.68,fuesse:.35,buckel:.46,griff:'stock'};
@@ -490,5 +490,85 @@ function jona() {
   }
   return [m, r];
 }
-const job={papi,mami,oma,santa,jona,bira,pflanze,koralle,affe,sparring:()=>gegner(0),rummel:()=>gegner(1),pro:()=>gegner(2),kulisse},n=process.argv[2];
+/* ===== AGENT XY ===== Sonnenbrille und Blitzdings gehören nicht zum Modell, er holt sie erst heraus (agent.js) */
+function agent() {
+  const m = new Modell();
+  const r = {
+    hip: 1.02, torso: 1.17, head: 1.93,
+    sh: [0.37, 1.67, 0], ua: 0.36, fa: 0.34, ha: 0.12, fi: 0.085,
+    leg: [0.15, 0.97], th: 0.42, sn: 0.38, fuss: 0.17,
+    radius: 0.72, fuesse: 0.18,
+    agent: 1, // hat Sonnenbrille und Blitzdings dabei
+  };
+  const falten = (x, y, z) => (fbm(x * 5, y * 6, z * 5) - 0.5) * 0.014;
+
+  // Weißes Hemd: vorn im Ausschnitt, Kragen, Manschetten
+  m.form({ mat: M.hemd, h: 0.026, k: 0.05, prims: [
+    ['torso', ell([0, 1.5, 0.03], [0.2, 0.29, 0.205])],
+    ['torso', cap([0, 1.7, 0], [0, 1.82, 0.005], 0.112)],
+  ] });
+  for (const q of [1, -1])
+    m.kiste('torso', M.hemd, [q * 0.058, 1.79, 0.108], [0.058, 0.03, 0.012], { rot: [-0.25, q * 0.45, q * -0.55] });
+  m.rohr('fL', M.hemd, [[1.02, 1.67, 0], [1.065, 1.67, 0], [1.075, 1.67, 0]], [0.09, 0.09, 0.08], { u: 20, sym: true });
+
+  // Jackett: tailliert, vorn offen bis zum obersten Knopf
+  m.form({ mat: M.anzug, h: 0.027, k: 0.1, w: 0.05, disp: falten, prims: [
+    ['torso', box([0, 1.43, 0], [0.31, 0.3, 0.205], 0.16)],
+    ['torso', cap([-0.27, 1.665, -0.015], [0.27, 1.665, -0.015], 0.125)],
+    ['torso', ell([0, 1.2, 0], [0.275, 0.2, 0.205])],
+    ['hips', cyl([0, 1.02, 0], 0.305, 0.13, 0.05, [0, 0, 0], 0.76)],
+    ['aL', cap([0.35, 1.67, 0], [0.7, 1.67, 0], 0.122, 0.098), S],
+    ['fL', cap([0.73, 1.67, 0], [1.02, 1.67, 0], 0.098, 0.084), S],
+    ['torso', ell([0, 1.62, 0.24], [0.125, 0.33, 0.13]), SUB],
+    ['torso', cyl([0, 1.85, 0], 0.135, 0.16, 0.02), SUB],
+  ] });
+  // Revers: zwei schräge Streifen, die sich über dem Knopf treffen
+  for (const q of [1, -1])
+    m.rohr('torso', M.lackleder, [[q * 0.125, 1.775, 0.06], [q * 0.158, 1.66, 0.165], [q * 0.115, 1.48, 0.212], [q * 0.012, 1.3, 0.224]], [0.012, 0.043, 0.036, 0.008], { u: 8, s: 0.4 });
+  for (const y of [1.265, 1.17]) m.kugel('torso', M.lackleder, [0, y, 0.217], [0.019, 0.019, 0.01], { u: 12, v: 8 });
+  m.kiste('torso', M.hemd, [0.205, 1.555, 0.199], [0.045, 0.013, 0.008], { rot: [0, 0.2, 0.06] }); // Einstecktuch
+
+  // Schmale schwarze Krawatte
+  m.kiste('torso', M.lackleder, [0, 1.772, 0.128], [0.027, 0.025, 0.016]);
+  m.rohr('torso', M.lackleder, [[0, 1.76, 0.135], [0, 1.69, 0.2], [0, 1.6, 0.238], [0, 1.45, 0.25], [0, 1.28, 0.222]], [0.02, 0.026, 0.031, 0.035, 0.02], { u: 8, s: 0.4 });
+
+  // Hose mit scharfer Bügelfalte, blanke Schuhe
+  m.form({ mat: M.anzug, h: 0.027, k: 0.07, w: 0.05, disp: falten, prims: [
+    ['hips', ell([0, 0.95, 0], [0.262, 0.14, 0.195])],
+    ['lL', cap([0.14, 0.9, 0], [0.15, 0.56, 0], 0.128, 0.104), S],
+    ['sL', cap([0.15, 0.53, 0], [0.152, 0.22, 0], 0.104, 0.1), S],
+    ['tL', box([0.15, 0.03, 0], [0.3, 0.15, 0.3], 0.01), { sub: true, sym: true }],
+  ] });
+  stiefel(m, 0.152, M.lackleder, M.gummi, { w: 0.092, l: 0.33, schaft: 0.03 });
+  hand(m, r, M.haut3, 0.062);
+
+  // Kopf: kantiges Kinn, gerader Mund
+  m.form({ mat: M.haut3, h: 0.025, k: 0.05, prims: [
+    ['torso', cap([0, 1.76, 0], [0, 1.95, 0.005], 0.088)],
+    ['head', box([0, 2.2, 0.0], [0.235, 0.27, 0.215], 0.15)],
+    ['head', box([0, 2.02, 0.04], [0.19, 0.085, 0.17], 0.07)],
+    ['head', ell([0, 1.965, 0.17], [0.08, 0.045, 0.05])],
+    ['head', ell([0.13, 2.13, 0.15], [0.075, 0.05, 0.06]), S],
+    ['head', box([0, 2.145, 0.225], [0.03, 0.058, 0.04], 0.025, [-0.2, 0, 0])],
+    ['head', box([0, 2.285, 0.19], [0.17, 0.028, 0.045], 0.026)],
+    ['head', ell([0.245, 2.15, -0.01], [0.035, 0.068, 0.048]), S],
+  ] });
+  // Sturer Blick: halb geschlossene Lider, tiefe gerade Brauen
+  augen(m, [0.098, 2.215, 0.17], 0.062, M.haut3, { iris: M.pupille, lid: 1.3, kipp: -0.16, glanz: false });
+  for (const q of [1, -1])
+    m.rohr('head', M.fell, [[q * 0.03, 2.268, 0.238], [q * 0.1, 2.288, 0.236], [q * 0.155, 2.296, 0.212]], [0.013, 0.02, 0.006], { u: 8 });
+  m.rohr('head', M.mund, [[-0.085, 2.028, 0.197], [-0.04, 2.034, 0.217], [0.04, 2.034, 0.217], [0.085, 2.028, 0.197]], [0.004, 0.008, 0.008, 0.004], { u: 8 });
+
+  // Kurze schwarze Haare mit Seitenscheitel
+  const gekaemmt = (x, y, z) => sin((x + z * 0.35) * 70) * 0.004;
+  m.form({ mat: M.fell, h: 0.025, k: 0.05, disp: gekaemmt, prims: [
+    ['head', box([0, 2.4, -0.035], [0.255, 0.13, 0.225], 0.11)],
+    ['head', box([0, 2.26, -0.11], [0.25, 0.2, 0.14], 0.1)],
+    ['head', cap([-0.13, 2.475, 0.13], [0.1, 2.5, 0.15], 0.062, 0.075)],
+    ['head', cap([0.235, 2.34, 0.05], [0.24, 2.23, 0.045], 0.026, 0.018), S],
+    ['head', cap([-0.115, 2.56, 0.2], [-0.115, 2.54, -0.15], 0.014), SUB],
+  ] });
+  return [m, r];
+}
+const job={papi,mami,oma,santa,jona,agent,bira,pflanze,koralle,affe,sparring:()=>gegner(0),rummel:()=>gegner(1),pro:()=>gegner(2),kulisse},n=process.argv[2];
 {const t=Date.now(),[m,r]=job[n](),[s,v]=m.pack(r);writeFileSync(new URL('../modelle/'+n+'.json',import.meta.url),s);console.log(n,v+' Punkte',(s.length/1024|0)+' KB',Date.now()-t+' ms')}

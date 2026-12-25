@@ -88,6 +88,10 @@ const wurzel = (() => {
         k = 0;
         kaefig.visible = true;
       },
+      // Wer sich befreit, steht nicht länger im Käfig: Die Ranken ziehen sich gleich zurück
+      loese() {
+        if (k >= 0) k = Math.max(k, 1.35);
+      },
       weg() {
         s = k = -1;
         speer.visible = kaefig.visible = false;
@@ -163,7 +167,11 @@ const wurzel = (() => {
       W.forEach((w) => w.weg());
     },
     lauf(dt) {
-      W.forEach((w) => w.lauf(dt));
+      W.forEach((w, i) => {
+        const opfer = SPIELER()[1 - i];
+        if (opfer && !gefangen(opfer)) w.loese();
+        w.lauf(dt);
+      });
     },
   };
 })();

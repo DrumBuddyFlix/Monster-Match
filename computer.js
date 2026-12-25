@@ -8,6 +8,7 @@ const AUSWEICHEN_AB = new Map([
   [MOVE.laserblick, 0.7],
   [MOVE.wasserstrahl, 0.7],
   [MOVE.monsterschuss, SCHUSS - 0.12],
+  [MOVE.blitzdings, BLITZDINGS.blitz - 0.15],
 ]);
 const chance = (p) => Math.random() < p;
 
@@ -17,7 +18,7 @@ function computerZug(f, foe, L, abstand, dt) {
   if (f.guard > 0) f.guard -= dt;
   achteAufHiebe(f, foe, L, sep);
   achteAufSpezialmoves(f, foe, L);
-  if (f.hit > 0 && foe.mid !== f.sawH) {
+  if ((f.hit > 0 || f.gehauen) && foe.mid !== f.sawH) {
     f.sawH = foe.mid;
     if (chance(L.frei * 0.5)) act(f, 'step');
   }
@@ -103,12 +104,14 @@ function entscheide(f, foe, L, sep) {
     f.sawG = geschoss;
     if (chance(L.weicht * 0.6)) act(f, geschoss.art === 'flut' ? 'up' : 'step');
   }
+  if ((nachsetzbar(foe) || laedtAuf(foe)) && !foe.flug && chance(L.angriff)) return bedraenge(f, L, sep);
   if (foe.down > 0 || foe.gas > 0 || foe.flug) {
     will.back = sep < 2;
     return;
   }
 
   if (spezialLohnt(f, sep) && lust < L.angriff) act(f, 'special');
+  else if (spezialZuNah(f, sep) && chance(L.trick * 2)) act(f, 'k7');
   else if (chance(L.trick * (sep < 3 ? 1 : 0.4))) act(f, passenderTrick(f, foe, sep));
   else if (sep > 1.85) will.fwd = lust < 0.35 + L.angriff * 0.7;
   else if (lust < L.angriff) {
@@ -118,6 +121,16 @@ function entscheide(f, foe, L, sep) {
   else will.back = chance(0.5);
 }
 
+/* Der Gegner ist gefangen oder lädt gerade auf: hin und draufhauen */
+function bedraenge(f, L, sep) {
+  if (sep > 1.85) {
+    f.inp.fwd = true;
+    return;
+  }
+  act(f, chance(0.4) ? 'kick' : 'punch');
+  if (chance(L.kombo)) act(f, 'punch');
+}
+
 function kontern(f, L) {
   act(f, chance(L.trick * 1.6) ? 'k2' : chance(0.5) ? 'kick' : 'punch');
   if (chance(L.kombo)) act(f, 'punch');
@@ -125,8 +138,11 @@ function kontern(f, L) {
 
 function spezialLohnt(f, sep) {
   const spezial = SPEZIAL[f.wert.art];
-  return spezial && f.meter >= 100 && sep < spezial.weite && (sep > 1.6 || !spezial.abstand);
+  return spezial && f.meter >= 100 && sep < spezial.weite && sep > (spezial.abstand || 0);
 }
+
+/* Leiste voll, aber ohne Abstand würde das Aufladen gestört: erst einmal weg hier */
+const spezialZuNah = (f, sep) => f.meter >= 100 && sep <= (SPEZIAL[f.wert.art]?.abstand || 0);
 
 function passenderTrick(f, foe, sep) {
   if (sep < 2.4) return foe.block ? 'k6' : NAHTRICKS[(Math.random() * NAHTRICKS.length) | 0];

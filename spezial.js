@@ -1,6 +1,7 @@
 /* ========== SPEZIALMOVES ==========
    Alles, was einen Spezialmove im Kampf ausmacht, steht hier beieinander:
-   weite   = aus dieser Entfernung setzt ihn der Computer ein, abstand = nicht, wenn die Gegner aneinander kleben
+   weite   = aus dieser Entfernung setzt ihn der Computer ein, abstand = näher darf er dabei nicht dran sein.
+             Je länger der Move auflädt, desto mehr Abstand braucht man, sonst wird er gestört
    schritt = läuft in jedem Zeitschritt, k = {nah: Entfernung, dir: Blickrichtung entlang der achse, dt}
    treffer = was mit dem Getroffenen passiert, start = einmal beim Auslösen (nur wenn nötig)
    Haltungen und Zeiten stehen in figuren.js, Schaden in werte.js, Leuchten und Strahlen in laser.js, strahl.js und wurzel.js. */
@@ -21,7 +22,7 @@ const wuchtTreffer = (t, by, zeitlupe) => {
 const SPEZIAL = {
   socke: {
     weite: 3.6,
-    abstand: true,
+    abstand: 1.6,
     schritt(f, foe, { dir }) {
       if (f.done || f.mt < f.move.at) return;
       f.done = true;
@@ -39,7 +40,7 @@ const SPEZIAL = {
 
   laserblick: {
     weite: 4.6,
-    abstand: true,
+    abstand: 1.6,
     schritt(f, foe, { nah }) {
       if (f.done || f.mt < f.move.at) return;
       f.done = true;
@@ -55,7 +56,7 @@ const SPEZIAL = {
 
   wasserstrahl: {
     weite: 4.6,
-    abstand: true,
+    abstand: 1.6,
     schritt(f, foe, { nah }) {
       const { at } = f.move;
       if (f.mt < at) return;
@@ -111,7 +112,7 @@ const SPEZIAL = {
 
   stockschlag: {
     weite: 2.7,
-    abstand: true,
+    abstand: 1.6,
     schritt(f, foe, { nah, dir, dt }) {
       const { at } = f.move;
       if (f.mt >= at) f.meter = 0;
@@ -158,9 +159,28 @@ const SPEZIAL = {
     },
   },
 
+  // Brille, Stab und rotes Licht stehen in agent.js. Dagegen hilft nur, im richtigen Moment auszuweichen
+  blitzdings: {
+    weite: 5.4,
+    abstand: 2.5,
+    schritt(f, foe, { nah }) {
+      if (f.done || f.mt < f.move.at) return;
+      f.done = true;
+      f.meter = 0;
+      if (aktiv() && nah < 5.6 && foe.y < 1.6 && frei(foe)) trefferAuf(foe, f, 'spezial');
+    },
+    treffer(t) {
+      t.gas = 1;
+      t.geblitzt = true;
+      t.flug = null;
+      t.push = 0;
+    },
+  },
+
   // Der Weg des Balls steht in fussball.js, der Flug in wurf.js
   monsterschuss: {
-    weite: 5.5,
+    weite: 6,
+    abstand: 2.8,
     treffer(t, by) {
       umwerfen(t, 1.9, 9, 5);
       wuchtTreffer(t, by, 0.25);
@@ -186,6 +206,7 @@ const SPEZIAL = {
 function wolkenSchritt(wolke, dt) {
   const t = gegnerVon(wolke.by);
   wolke.l -= dt;
+  if (wolke.stick && !gefangen(t)) wolke.l = Math.min(wolke.l, 0.2); // hat sich befreit
   if (wolke.stick) wolke.p.set(t.pos.x, 1.8 - t.fall * 1.1, t.pos.z);
   else {
     wolke.p.addScaledVector(wolke.v, dt);

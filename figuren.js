@@ -1177,6 +1177,7 @@ function fighter(mod, wert, side, stoff = STOFF) {
     f.held.visible = false;
   }
   if (r.ball) fussball.gib(f);
+  if (r.agent) agent.gib(f);
   reset(f);
   root.visible = false;
   scene.add(root);
@@ -1187,8 +1188,10 @@ function fighter(mod, wert, side, stoff = STOFF) {
    Lage:              pos am Boden, y Höhe, vy Steigtempo, yaw Drehung, push Rückstoß, walk läuft (1 vor, -1 zurück)
    Angriff:           move laufender Angriff, mt Sekunden darin, done hat schon getroffen, queue nächster Schlag, merk gemerkte Taste,
                       alt abwechselnd links und rechts, mid laufende Nummer, kNr letzte Kombination, kCd Pause bis zur nächsten
-   Getroffen:         hit zuckt, down liegt, gas betäubt (dazu fessel, starr oder kreisel), prall vom Block abgeprallt,
+   Getroffen:         hit zuckt, down liegt, gas betäubt (dazu fessel, starr, kreisel oder geblitzt), prall vom Block abgeprallt,
                       wankt vor dem Finish, nass tropft, dead k.o., fall wie weit umgefallen (0 bis 1)
+   Nachsetzen:        offen Treffer, die gefangen oder im Liegen noch gehen, gehauen schon einer davon abbekommen,
+                      gestoert Treffer beim Aufladen, buecken beugt sich zum Liegenden hinunter (0 bis 1)
    Schutz:            block, duck, stepT weicht gerade aus, stepCd Pause danach, schutz unverwundbar, freiCd Pause der Befreiung
    Puste und Serie:   hiebe, hiebT, matt sowie serie, serieT (schnelle Treffer hintereinander)
    Computergegner:    inp, think, guard, konter, lag und saw... (was er schon gesehen hat), siehe computer.js
@@ -1230,6 +1233,11 @@ function reset(f) {
     wankt: false,
     nass: 0,
     kreisel: false,
+    geblitzt: false,
+    offen: 0,
+    gehauen: false,
+    gestoert: 0,
+    buecken: 0,
     prall: 0,
     schutz: 0,
     konter: false,
@@ -1275,7 +1283,7 @@ function halte(f, w, s) {
 function animate(f, dt, t, opts) {
   const starr = f.starr && f.gas > 0;
   f.starrT = starr ? f.starrT + dt : 0;
-  if (!starr || f.starrT > 0.75) f.tHalt = t;
+  if (!f.geblitzt && (!starr || f.starrT > 0.75)) f.tHalt = t;
   else t = f.tHalt; // eingefroren steht die Zeit
   let P = opts.pose || STAND,
     rate = 13;
@@ -1283,8 +1291,11 @@ function animate(f, dt, t, opts) {
     r = f.rig,
     J = f.J,
     schw = f.wert.schwebt || 0;
-  f.fall += ((lie ? 1 : 0) - f.fall) * (1 - Math.exp(-(lie ? 9 : 6) * dt));
-  if (lie) P = POSE.lie;
+  // Wer geblitzt wurde, kippt langsam an und fällt dann immer schneller
+  if (lie && f.geblitzt) f.fall = Math.min(1, f.fall + dt * (0.35 + f.fall * 6));
+  else f.fall += ((lie ? 1 : 0) - f.fall) * (1 - Math.exp(-(lie ? 9 : 6) * dt));
+  if (f.geblitzt) P = POSE.brett;
+  else if (lie) P = POSE.lie;
   else if (f.gas > 0) P = starr ? POSE.strom : f.kreisel ? POSE.kreisel : f.fessel ? POSE.fessel : POSE.gas;
   else if (f.win) P = POSE.win;
   else if (f.move) {
@@ -1320,13 +1331,13 @@ function animate(f, dt, t, opts) {
     br = opts.still || lie ? 0 : Math.sin(t * (schw ? 2.2 : 3.4) + f.side) * 0.035;
   f.neig += (f.walk * (schw ? 0.22 : 0.06) - f.neig) * (1 - Math.exp(-6 * dt));
   const tipp = f.ball ? f.ball.heben : 0; // beim Jonglieren hebt sich der linke Fuß
-  const lL = c.lL + w + f.schw * 0.15 - tipp * 0.5,
+  const lL = c.lL + w + f.schw * 0.15 - tipp * 0.5 - f.buecken * 0.55,
     lR = c.lR - w + f.schw * 0.1,
-    sL = c.sL + Math.max(0, -w) * 0.8 + f.schw * 0.2 + tipp * 0.3,
-    sR = c.sR + Math.max(0, w) * 0.8 + f.schw * 0.3;
+    sL = f.buecken * 0.8 + c.sL + Math.max(0, -w) * 0.8 + f.schw * 0.2 + tipp * 0.3,
+    sR = f.buecken * 0.7 + c.sR + Math.max(0, w) * 0.8 + f.schw * 0.3;
   const breit = f.fluegel ? 0.16 : 0;
   const wa = f.wankt && !lie ? Math.sin(t * 2.7) * 0.16 : 0;
-  const bu = (r.buckel || 0) * (1 - f.fall * 0.7);
+  const bu = (r.buckel || 0) * (1 - f.fall * 0.7) + f.buecken * 0.55;
   J.torso.rotation.set(c.tx + br + f.neig + bu, c.ty, wa);
   J.hips.rotation.y = f.wirbelW;
   J.hips.rotation.z = wa * 0.5;
@@ -1456,4 +1467,5 @@ function animate(f, dt, t, opts) {
   if (f.flug) f.root.position.copy(f.flug.p);
   else f.root.position.set(f.pos.x, f.y, f.pos.z);
   if (f.ball) fussball.folge(f, dt, opts.still);
+  if (f.zubehoer) agent.folge(f);
 }

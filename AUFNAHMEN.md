@@ -9,6 +9,7 @@ Im Spiel rufen sich die Kämpfer schon Sprüche zu. Im Moment sind das **Platzha
 | Drei gute Treffer hintereinander   | der Angreifer  | Gute Kombi! / Eins, zwei, drei! / Das hat gesessen!       |
 | Gleich danach                      | der Getroffene | Das kriegst du zurück! / Na warte! / Gleich bin ich dran! |
 | Ein Spezialmove hat voll getroffen | der Angreifer  | Volltreffer! / Bäm!                                       |
+| Spezialmove des anderen gestoppt   | der Angreifer  | Nix da! / Zu langsam! / Denkste!                          |
 | Nur noch wenig Leben               | der Getroffene | Jetzt reicht’s aber! / Ich geb nicht auf!                 |
 
 Texte lassen sich jederzeit ändern oder ergänzen, sie stehen in `sprueche.js`.

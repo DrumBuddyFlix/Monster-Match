@@ -222,7 +222,7 @@ const schwitze = (f) =>
 /* Ein Bild lang alle Effekte weiterführen, auch in der Zeitlupe */
 function effekte(dt) {
   if (imKampf()) for (const f of SPIELER()) if (f) trickFunken(f);
-  for (const teil of [wurzel, laser, strahl, wurf, ton]) teil.lauf(dt);
+  for (const teil of [wurzel, laser, strahl, wurf, agent, ton]) teil.lauf(dt);
   if (hudAn) hud3.lauf(dt);
   sprueche.lauf(dt);
   ORTE[ort]?.lauf?.(dt);

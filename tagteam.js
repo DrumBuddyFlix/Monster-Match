@@ -97,6 +97,7 @@ const KOMMT = {
 };
 const GEHT = {
   ...RUHIG,
+  ...UNGEFANGEN,
   block: false,
   duck: false,
   walk: 0,
@@ -104,9 +105,7 @@ const GEHT = {
   nass: 0,
   flug: null,
   rausT: 0,
-  fessel: false,
-  starr: false,
-  kreisel: false,
+  buecken: 0,
   wankt: false,
 };
 

@@ -69,6 +69,7 @@ const mEnde = new T.ShaderMaterial({
     weit: { value: null },
     glanz: { value: 1 },
     blitz: { value: 0 },
+    rotlicht: { value: 0 },
     zeit: UHR,
     hell: { value: 1.12 },
   },
@@ -76,7 +77,7 @@ const mEnde = new T.ShaderMaterial({
   fragmentShader: /* glsl */ `
     varying vec2 v;
     uniform sampler2D raum, nah, weit;
-    uniform float glanz, blitz, zeit, hell;
+    uniform float glanz, blitz, rotlicht, zeit, hell;
     // Sehr helle Werte zusammendrücken, damit beim Schärfen keine Säume entstehen
     vec3 gedrueckt(vec3 c) {
       return c / (1.0 + max(c.r, max(c.g, c.b)));
@@ -104,6 +105,8 @@ const mEnde = new T.ShaderMaterial({
       float l = dot(c, vec3(0.3, 0.59, 0.11));
       c = mix(vec3(l), c, 1.12);
       c = mix(c, c * vec3(0.93, 1.0, 1.03), 1.0 - l);
+      // Blitzdings: alles in rotes Licht getaucht
+      c = mix(c, vec3(0.12 + l * 1.1, l * l * 0.35, l * l * 0.3), rotlicht);
       // Für den Bildschirm umrechnen, dazu ganz feines Korn gegen Streifen in Verläufen
       c = mix(c * 12.92, 1.055 * pow(c, vec3(0.41666)) - 0.055, step(0.0031308, c));
       c += (fract(sin(dot(v + fract(zeit), vec2(12.98, 78.23))) * 43758.5) - 0.5) * 0.01;

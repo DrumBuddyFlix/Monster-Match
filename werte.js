@@ -13,6 +13,12 @@ const SERIE = 3; // so viele schnelle Treffer hintereinander werfen um
 const PUSTE = { ab: 5, pause: 0.75, tempo: 0.5 };
 /* Befreiung: Ausweichen, während man getroffen wird. stoss = Rückstoß, starr = so lange ist der Angreifer offen */
 const BEFREIUNG = { pause: 3.5, stoss: 2.2, starr: 0.95 };
+/* Nachsetzen: Wer nach einem Spezialmove gefangen ist oder liegt, kann noch getroffen werden, höchstens so oft
+   und mit diesem Anteil von Schaden und Aufladung. Nach dem ersten Treffer kann er sich mit Ausweichen befreien.
+   ab = so viele Sekunden nach dem Auslösen darf der Angreifer seine Endpose abbrechen und losgehen */
+const NACHSETZEN = { hoechstens: 3, anteil: 0.5, ab: 0.3 };
+/* Stören: So viele Treffer brechen einen Spezialmove ab, der noch auflädt. leiste = so voll ist die Leiste danach noch */
+const STOEREN = { treffer: 2, leiste: 50 };
 /* Tag-Team: pause zwischen zwei Wechseln, erholung = Leben je Sekunde auf der Bank, höchstens so viel am Stück */
 const TAGTEAM = { pause: 3, erholung: 1.5, hoechstens: 20 };
 
@@ -166,6 +172,24 @@ const KAEMPFER = [
     wucht: 1.3,
     lade: 1,
     skala: { Tempo: 5, Schlagkraft: 7, Zähigkeit: 8, Reichweite: 7, Spezialmove: 9, Aufladen: 6 },
+  },
+  {
+    id: 'agent',
+    eigen: { name: 'Handkante', move: 'handkante' },
+    name: 'Agent XY',
+    klasse: 'Menschenmonster',
+    spezial: 'Blitzdings',
+    art: 'blitzdings',
+    text: 'Schwarzer Anzug, weißes Hemd, sturer Blick. Verzieht keine Miene. Setzt er die Sonnenbrille auf, solltest du ganz schnell verschwinden.',
+    schlag: 5,
+    tritt: 8,
+    spezialSchaden: 26,
+    haelt: { normal: 0.88, spezial: 1 },
+    tempo: 1.4,
+    reichweite: 1.08,
+    wucht: 1,
+    lade: 1.4,
+    skala: { Tempo: 8, Schlagkraft: 5, Zähigkeit: 6, Reichweite: 6, Spezialmove: 7, Aufladen: 8 },
   },
 ];
 /* Kombinationen: erst die zwei Richtungen nacheinander, dann die Taste. Ohne Taste reicht die Richtung zweimal schnell.

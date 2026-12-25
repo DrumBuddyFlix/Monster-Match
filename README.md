@@ -1,6 +1,6 @@
 # Monster Match
 
-Ein 3D-Arcade-Kampfspiel für den Browser. Acht Monster, drei Computergegner, Turnier mit Siegerehrung, Tag-Team, Training im Dojo, drei Arenen und Kämpfe zu zweit.
+Ein 3D-Arcade-Kampfspiel für den Browser. Neun Kämpfer, drei Computergegner, Turnier mit Siegerehrung, Tag-Team, Training im Dojo, drei Arenen und Kämpfe zu zweit.
 
 ## Starten
 

@@ -208,7 +208,15 @@ const ARTEN = Object.keys(GESCHOSS), // feste Reihenfolge für die Übertragung
           w.p.y = hoehe + steigt * q;
           const nah = (foe.pos.x - w.p.x) * w.r.x + (foe.pos.z - w.p.z) * w.r.z,
             quer = Math.abs((foe.pos.x - w.p.x) * w.r.z - (foe.pos.z - w.p.z) * w.r.x);
-          if (echt && aktiv() && nah < 0.55 && nah > -0.4 && quer < 0.8 && frei(foe) && trifft(foe)) {
+          if (
+            echt &&
+            aktiv() &&
+            nah < 0.55 &&
+            nah > -0.4 &&
+            quer < 0.8 &&
+            (spezial ? frei : treffbar)(foe) &&
+            trifft(foe)
+          ) {
             melde('H', w.p, i + 1);
             if (w.art === 'flut') {
               if (!bot) strahl.spritz(w.p, 24, 4);

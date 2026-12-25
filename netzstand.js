@@ -82,8 +82,9 @@ function folgeTeams(liste) {
 }
 
 /* ---------- Figuren ---------- */
-const LAGE = { frei: 0, benommen: 1, gefesselt: 2, erstarrt: 3, kreiselt: 4 };
+const LAGE = { frei: 0, benommen: 1, gefesselt: 2, erstarrt: 3, kreiselt: 4, geblitzt: 5 };
 function lageVon(f) {
+  if (f.geblitzt && gefangen(f)) return LAGE.geblitzt; // auch noch im Liegen, damit er steif bleibt
   if (!(f.gas > 0)) return LAGE.frei;
   if (f.kreisel) return LAGE.kreiselt;
   if (f.starr) return LAGE.erstarrt;
@@ -127,6 +128,7 @@ function folgeFigur(f, liste, dt) {
     fessel: lage === LAGE.gefesselt,
     starr: lage === LAGE.erstarrt,
     kreisel: lage === LAGE.kreiselt,
+    geblitzt: lage === LAGE.geblitzt,
     down,
     dead: !!dead,
     block: !!block,

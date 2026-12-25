@@ -22,6 +22,12 @@ const SPRUECHE = {
     { text: 'Volltreffer!', aufnahme: null },
     { text: 'Bäm!', aufnahme: null },
   ],
+  // Der Spezialmove des anderen wurde beim Aufladen unterbrochen
+  gestoert: [
+    { text: 'Nix da!', aufnahme: null },
+    { text: 'Zu langsam!', aufnahme: null },
+    { text: 'Denkste!', aufnahme: null },
+  ],
   // Nur noch wenig Leben übrig
   knapp: [
     { text: 'Jetzt reicht’s aber!', aufnahme: null },
@@ -38,7 +44,7 @@ const sprueche = (() => {
   const DAUER = 1.7; // Sekunden, die eine Blase stehen bleibt
   const PAUSE = 6; // Sekunden Ruhe, bevor wieder jemand etwas sagt
 
-  const leer = () => ({ f: null, hp: 0, serie: 0, zuletzt: -9, knapp: false });
+  const leer = () => ({ f: null, hp: 0, serie: 0, zuletzt: -9, knapp: false, move: null, mt: 0 });
   let stand = [leer(), leer()];
   let naechster = {}; // je Anlass, welcher Spruch als nächstes dran ist
   let antwort = null; // { wer, in }
@@ -84,6 +90,9 @@ const sprueche = (() => {
       if (s.f !== f) Object.assign(s, leer(), { f, hp: f.hp }); // neuer Kampf oder Partner eingewechselt
       const schaden = s.hp - f.hp;
       s.hp = f.hp;
+      if (istGestoert(f, s.move, s.mt, schaden)) sagt(1 - i, 'gestoert'); // kommt immer, auch gleich nach einem anderen Spruch
+      s.move = f.move;
+      s.mt = f.mt;
       if (schaden >= GUTER_TREFFER || (schaden > 0 && f.hp <= 0)) getroffen(i, schaden);
     });
   }

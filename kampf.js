@@ -30,6 +30,7 @@ function attack(f, m) {
   f.done = false;
   f.queue = null;
   f.mid = ++ids;
+  f.gestoert = 0;
 }
 
 const merke = (f, k) => {
@@ -42,6 +43,7 @@ function act(f, k) {
   f.merk = null;
   if (k === 'step' && kannSichBefreien(f)) return befreien(f);
   if (busy(f)) return merke(f, k);
+  if (k !== 'special' && darfNachgehen(f)) f.move = null;
   if (k === 'punch' || k === 'kick') return hieb(f, k);
   if (k[0] === 'k') return trick(f, k);
   const tu = { special: spezialmove, up: sprung, step: ausweichen }[k];
@@ -102,10 +104,11 @@ function ausweichen(f) {
 }
 
 /* Befreiung: Wer getroffen wird und Ausweichen drückt, stößt den Angreifer weg */
-const kannSichBefreien = (f) =>
-  state === 'fight' && f.hit > 0 && f.freiCd <= 0 && !(f.down > 0) && !(f.gas > 0) && !f.dead;
+const gefangen = (f) => f.gas > 0 || f.down > 0;
+const kannSichBefreien = (f) => state === 'fight' && f.freiCd <= 0 && !f.dead && (gefangen(f) ? f.gehauen : f.hit > 0);
 function befreien(f) {
   const foe = gegnerVon(f);
+  if (gefangen(f)) losgelassen(f);
   Object.assign(f, { hit: 0, serie: 0, merk: null, freiCd: BEFREIUNG.pause, schutz: 0.45, stepCd: 0.5 });
   Object.assign(foe, { move: null, queue: null, merk: null, prall: BEFREIUNG.starr, push: BEFREIUNG.stoss });
   burst(V3(f.pos.x, 1.2, f.pos.z), richtungVon(f));
@@ -114,14 +117,62 @@ function befreien(f) {
   dojo.gemacht(f, 'frei');
 }
 
+/* Alles, womit ein Spezialmove jemanden festhält, in Ruhe */
+const UNGEFANGEN = {
+  gas: 0,
+  down: 0,
+  offen: 0,
+  gehauen: false,
+  fessel: false,
+  starr: false,
+  kreisel: false,
+  geblitzt: false,
+};
+const losgelassen = (f) => Object.assign(f, UNGEFANGEN);
+
+/* ---------- Nachsetzen: Wen ein Spezialmove erwischt hat, der kann danach noch gehauen werden ---------- */
+const nachsetzbar = (f) => f.offen > 0 && gefangen(f) && !f.dead;
+const treffbar = (f) => frei(f) || nachsetzbar(f);
+const darfNachgehen = (f) =>
+  !!f.move?.spezial && f.done && f.mt > f.move.at + NACHSETZEN.ab && nachsetzbar(gegnerVon(f));
+
+function nachgesetzt(t, by, art, m, wert) {
+  const schaden = Math.max(1, Math.round(schadenVon(wert, t.wert, art, m) * NACHSETZEN.anteil));
+  t.hp = Math.max(0, t.hp - schaden);
+  t.offen--;
+  t.gehauen = true;
+  t.push = Math.max(t.push, 0.8);
+  t.cur.tx -= 0.35; // zuckt kurz
+  t.cur.hx -= 0.3;
+  ladeAuf(by, LADEN.treffer * NACHSETZEN.anteil * by.wert.lade);
+  stop = calm ? 0 : 0.05;
+  ruettle(0.09);
+  burst(V3(t.pos.x, t.down > 0 ? 0.5 : 1.2, t.pos.z), richtungVon(by));
+  dojo.treffer(t, by, schaden);
+  if (!t.hp) besiegt(t, by, false);
+}
+
+/* ---------- Stören: Solange ein Spezialmove auflädt, brechen ihn genug Treffer ab ---------- */
+const amAufladen = (move, mt) => !!move?.spezial && mt < move.at;
+const laedtAuf = (f) => amAufladen(f.move, f.mt);
+/* Für Ton und Sprüche, auch auf dem Gerät, das nur nachstellt: move und mt vom vorigen Bild, schaden seitdem */
+const istGestoert = (f, move, mt, schaden) => schaden > 0 && !f.move && amAufladen(move, mt + 0.05);
+
+function stoere(f) {
+  Object.assign(f, { move: null, queue: null, flug: null, meter: STOEREN.leiste });
+  ring(f.pos, 1.8, 0.35);
+}
+
 /* ---------- Treffer ----------
    t = wer getroffen wird, by = wer trifft, art = 'schlag', 'tritt' oder 'spezial', m = Kombination, falls es eine war.
    wert = Werte dessen, der angegriffen hat. Bei Geschossen kann das nach einem Wechsel der Partner von by sein. */
 function trefferAuf(t, by, art, m, wert = by.wert) {
   if (t === sieger) return;
+  if (nachsetzbar(t)) return nachgesetzt(t, by, art, m, wert);
   const spezial = art === 'spezial';
   const geblockt = !spezial && t.block && !m?.durchBlock;
-  const zaeh = !!(t.move && t.move.spezial && t.mt > 0.2); // ein begonnener Spezialmove lässt sich nicht mehr stoppen
+  if (laedtAuf(t) && (spezial || ++t.gestoert >= STOEREN.treffer)) stoere(t);
+  const zaeh = !spezial && !!t.move?.spezial; // sonst läuft ein Spezialmove trotz Treffer weiter
   const sitzt = !geblockt && !zaeh;
   const schaden = geblockt ? GEBLOCKT * (m ? 2 : 1) : schadenVon(wert, t.wert, art, m);
 
@@ -144,7 +195,8 @@ function trefferAuf(t, by, art, m, wert = by.wert) {
 
   if (spezial) {
     t.y = 0;
-    t.fessel = t.starr = t.kreisel = false;
+    t.fessel = t.starr = t.kreisel = t.geblitzt = false;
+    t.offen = NACHSETZEN.hoechstens;
     SPEZIAL[wert.art].treffer(t, by);
   } else {
     stosse(t, wert.wucht, art, m, geblockt);
@@ -162,7 +214,10 @@ function trefferAuf(t, by, art, m, wert = by.wert) {
   }
 
   dojo.treffer(t, by, schaden);
-  if (t.hp) return;
+  if (!t.hp) besiegt(t, by, spezial);
+}
+
+function besiegt(t, by, spezial) {
   if (state === 'fight' && bank[nrVon(t)]?.hp > 0) raus(t);
   else if (spezial || state === 'finish') finish(by, t);
   else schluss(by, t);
@@ -210,8 +265,10 @@ function kaempferSchritt(f, foe, will, dir, sep, dt) {
   const k = { nah: sep - (foe.rig.radius - NORMALER_RADIUS), sep, dir, dt };
   if (f.move === MOVE.steinschlag) return steinschlag(f, foe, k);
   f.flug = null;
+  if (will.fwd && darfNachgehen(f)) f.move = null;
   haltung(f, will);
   if (f.gas <= 0) f.fessel = f.starr = f.kreisel = false;
+  if (!gefangen(f)) losgelassen(f);
   if (state === 'fight') ladeAuf(f, LADEN.proSekunde * f.wert.lade * dt);
   laufen(f, will, k);
   fallen(f, dt);
@@ -302,7 +359,7 @@ function komboSchritt(f, foe, m, { nah, dir, dt }) {
   }
   if (f.done || f.mt < m.ab || f.mt >= m.bis) return;
   const weite = m.reach * (m.reach > 2.9 ? 1 : f.wert.reichweite) + (f.rig.radius - NORMALER_RADIUS);
-  if (nah < weite && foe.y < (m.tief ? 0.25 : 1.3) && frei(foe) && !(foe.duck && !m.auchUnten)) {
+  if (nah < weite && foe.y < (m.tief ? 0.25 : 1.3) && treffbar(foe) && !(foe.duck && !m.auchUnten)) {
     f.done = true;
     trefferAuf(foe, f, m.kombo, m);
   }
@@ -315,7 +372,7 @@ function hiebSchritt(f, foe, m, { nah, dir, dt }) {
   const art = TREFFERART.get(m);
   const weite = m.reach * f.wert.reichweite + (f.rig.radius - NORMALER_RADIUS);
   const hoehe = Math.abs(f.y - foe.y) < (art === 'tritt' ? 1.25 : 0.55);
-  if (nah < weite && hoehe && frei(foe) && !(foe.duck && art === 'schlag')) trefferAuf(foe, f, art);
+  if (nah < weite && hoehe && treffbar(foe) && !(foe.duck && art === 'schlag')) trefferAuf(foe, f, art);
 }
 
 /* ---------- Ende eines Kampfes ---------- */
@@ -329,7 +386,8 @@ function schluss(w, l) {
   keinWurf();
   w.meter = 100;
   w.queue = null;
-  Object.assign(l, { wankt: true, move: null, queue: null, hit: 0, gas: 0, walk: 0, block: false, duck: false });
+  losgelassen(l); // auch wer schon liegt, steht für den Finish-Move noch einmal auf
+  Object.assign(l, { wankt: true, move: null, queue: null, hit: 0, schutz: 0, walk: 0, block: false, duck: false });
   body.className = 'kampf finish';
   say('Finish!');
   lupe = calm ? 0 : 0.4;
@@ -347,8 +405,8 @@ function finish(w, l) {
   if (!bot) siege[nrVon(w)]++;
   punkte();
   Object.assign(l, { dead: true, wankt: false, move: null, flug: null, hit: 0, down: 0, walk: 0 });
-  if (!l.starr && !l.fessel) l.gas = 0;
-  if (!w.flug) w.move = null;
+  if (!l.starr && !l.fessel && !l.geblitzt) l.gas = 0;
+  if (!w.flug && !w.move?.klingtAus) w.move = null;
   Object.assign(w, { queue: null, walk: 0, block: false, duck: false });
   release();
   body.className = 'over';

@@ -93,6 +93,10 @@ const STOFFLISTE = [
   ['gartenstein', 0x9d9a90, 0.88, 0, 1.4, 1.4],
   ['zinnober', 0xc9331a, 0.5, 0, 0.4, 3],
   ['teich', 0x1f5a5e, 0.05, 0, 0.5, 1],
+  ['anzug', 0x101014, 0.62, 0, 0.5, 7],
+  ['hemd', 0xf4f4f1, 0.7, 0, 0.35, 5],
+  ['chrom', 0xd8dde2, 0.14, 1, 0.05, 2],
+  ['lackleder', 0x08080a, 0.12, 0, 0.15, 3],
 ];
 
 /* Nummer eines Stoffs, zum Beispiel NR.gold */

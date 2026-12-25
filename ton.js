@@ -216,6 +216,21 @@ const ton = (() => {
       summ(t + 0.24, 0.45, 0.35, 90, 190, { typ: 'triangle' });
       zisch(t + 0.2, 0.2, 0.3, 400, 900, { a: 0.08 });
     },
+    // Agent XY: Brille und Stab herausholen, dann das Ping
+    zuecken: (t) => {
+      zisch(t + 0.1, 0.12, 0.16, 1400, 2600, { q: 1.5, a: 0.04 });
+      summ(t + 0.74, 0.1, 0.04, 2100, 1700, { typ: 'triangle' });
+      zisch(t + 0.88, 0.12, 0.14, 1600, 3200, { q: 1.5, a: 0.04 });
+    },
+    ping: (t) => {
+      summ(t, 0.34, 1.5, 2349, 2340, { hall: 1 });
+      summ(t, 0.14, 0.9, 4698, 4680, { hall: 1 });
+      zisch(t, 0.35, 0.5, 5200, 700, { a: 0.005, hall: 1 });
+    },
+    gestoert: (t) => {
+      summ(t, 0.22, 0.32, 620, 90, { typ: 'square' });
+      zisch(t, 0.2, 0.2, 1800, 300);
+    },
     ballkontakt: (t) => {
       summ(t, 0.3, 0.09, 210, 90);
       zisch(t, 0.12, 0.04, 1500, 600, { typ: 'lowpass' });
@@ -391,9 +406,11 @@ const ton = (() => {
           if (n) spiel(n);
         }
         if (m === MOVE.monsterschuss && BALLKONTAKTE.some((wann) => a.mt < wann && f.mt >= wann)) spiel('ballkontakt');
+        if (m === MOVE.blitzdings && a.mt < m.at && f.mt >= m.at) spiel('ping');
         if (m === MOVE.faust && a.mt < 0.52 && f.mt >= 0.52) spiel('faust');
         if (a.hp !== undefined && f.hp < a.hp) {
           const w = a.hp - f.hp;
+          if (istGestoert(f, a.m, a.mt, w)) spiel('gestoert');
           spiel(f.block && w < 3 ? 'block' : w >= 12 ? 'hart' : 'treffer');
           if (ort === 'kaefig' && w >= 8) spiel('raunen');
         }

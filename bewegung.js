@@ -68,7 +68,14 @@ function drehe(dt) {
   p1.yaw = angle(p1.yaw, w - offen(p1, 0.6), k);
   p2.yaw = angle(p2.yaw, w + PI + offen(p2, 0.5), k);
 }
+/* Wer auf einen Liegenden einschlägt, beugt sich zu ihm hinunter, sonst gingen die Hiebe über ihn hinweg */
+function bueckeSich(f, dt) {
+  const { down, fall } = gegnerVon(f);
+  const zumBoden = f.move && !f.move.spezial && down > 0 && fall > 0.3;
+  f.buecken += ((zumBoden ? 1 : 0) - f.buecken) * annaeherung(18, dt);
+}
 function stelleDar(f, dt) {
+  bueckeSich(f, dt);
   const steigt = f.flug && f.flug.st === 1;
   f.root.rotation.y = steigt ? angle(f.root.rotation.y, 0, 1 - Math.exp(-5 * dt)) : f.yaw;
   animate(f, dt, time, { pose: f.block ? POSE.block : f.duck ? POSE.crouch : STAND });
